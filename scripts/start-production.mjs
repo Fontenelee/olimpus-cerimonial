@@ -1,0 +1,18 @@
+import {existsSync} from 'node:fs';
+if(existsSync('.env.production'))process.loadEnvFile('.env.production');
+if(process.env.OLIMPUS_LOCAL_MODE!=='false')throw new Error('Defina OLIMPUS_LOCAL_MODE=false na produção.');
+const origin=new URL(process.env.BETTER_AUTH_URL||'http://invalid');
+if(origin.protocol!=='https:'||['localhost','127.0.0.1','invalid'].includes(origin.hostname))throw new Error('BETTER_AUTH_URL deve ser a origem HTTPS pública.');
+if((process.env.BETTER_AUTH_SECRET||'').length<32)throw new Error('Configure BETTER_AUTH_SECRET com no mínimo 32 caracteres.');
+if(!/^[a-f0-9]{64}$/i.test(process.env.OLIMPUS_DATA_KEY||''))throw new Error('Configure OLIMPUS_DATA_KEY com 32 bytes hexadecimais.');
+process.env.NODE_ENV='production';
+const {default:next}=await import('next');
+const {createServer}=await import('node:http');
+const port=Number(process.env.PORT||3000);
+const hostname=process.env.HOST||'0.0.0.0';
+const app=next({dev:false,hostname,port});
+await app.prepare();
+const handler=app.getRequestHandler();
+const server=createServer((req,res)=>handler(req,res));
+server.listen(port,hostname,()=>console.log(`Olimpus iniciado na porta ${port}. Configure HTTPS no proxy da hospedagem.`));
+for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(()=>process.exit(0)));

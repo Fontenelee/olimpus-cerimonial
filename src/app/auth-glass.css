@@ -1,0 +1,284 @@
+/* Glass authentication is an explicit user-directed extension of the silver identity. */
+html:has(.auth-dialog[open]) {
+  overflow: hidden;
+}
+.auth-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(520px, calc(100% - 40px));
+  max-width: none;
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgb(255 255 255 / 26%);
+  border-radius: 20px;
+  background: rgb(27 29 32 / 80%);
+  color: #f8f6f1;
+  -webkit-backdrop-filter: blur(28px) saturate(125%);
+  backdrop-filter: blur(28px) saturate(125%);
+  scrollbar-width: thin;
+  scrollbar-color: #999da3 transparent;
+  color-scheme: dark;
+}
+.auth-dialog::backdrop {
+  background: rgb(7 9 12 / 42%);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+.auth-dialog[open] {
+  animation: glass-arrive 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.auth-dialog .auth-page {
+  display: block;
+  min-height: 0;
+  background: transparent;
+  color: #f8f6f1;
+}
+.auth-dialog .auth-main {
+  display: block;
+  padding: 12px 40px 24px;
+}
+.auth-mark {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto;
+  object-fit: contain;
+}
+.auth-dialog-tools {
+  position: sticky;
+  top: 0;
+  height: 0;
+  z-index: 3;
+}
+.auth-close {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #ece9e3;
+}
+.auth-close:hover {
+  background: rgb(255 255 255 / 12%);
+}
+.auth-dialog .auth-card {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+.auth-dialog .auth-card h1 {
+  max-width: 16ch;
+  margin: 0 auto;
+  font-size: 38px;
+  text-align: center;
+  color: #fffdf8;
+}
+.auth-dialog .auth-card h1:focus {
+  outline: none;
+}
+.auth-dialog .auth-intro {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.65;
+  text-align: center;
+  color: #d3d3d5;
+}
+.auth-dialog .google-button {
+  margin-top: 22px;
+  border-color: #8e9197;
+  color: #f5f3ef;
+  background: rgb(255 255 255 / 6%);
+}
+.auth-dialog .google-button:disabled {
+  opacity: 0.55;
+}
+.auth-dialog .auth-help,
+.auth-dialog .auth-discretion,
+.auth-dialog .auth-footer,
+.auth-dialog .auth-switch,
+.auth-dialog .auth-divider {
+  color: #c7c9ce;
+}
+.auth-dialog .auth-divider {
+  margin: 18px 0;
+}
+.auth-dialog .auth-divider:before,
+.auth-dialog .auth-divider:after {
+  background: rgb(255 255 255 / 24%);
+}
+.auth-dialog .auth-form {
+  margin-top: 18px;
+  gap: 14px;
+}
+.auth-dialog .auth-form label {
+  color: #f5f3ef;
+  font-size: 12px;
+}
+.auth-dialog .auth-form input:not([type="checkbox"]) {
+  color: #fffdf8;
+  background: rgb(255 255 255 / 8%);
+  border: 1px solid #898c94;
+  border-radius: 7px;
+  min-height: 46px;
+  font-size: 15px;
+  caret-color: #fff;
+}
+.auth-dialog input::placeholder {
+  color: #bfc1c7;
+  opacity: 1;
+}
+.auth-dialog input:autofill {
+  -webkit-text-fill-color: #202023;
+  caret-color: #202023;
+}
+.auth-dialog input[type="checkbox"] {
+  accent-color: #ece9e3;
+}
+.auth-dialog .password-field button,
+.auth-dialog a {
+  color: #f5f3ef;
+}
+.auth-dialog a {
+  text-underline-offset: 4px;
+}
+.auth-dialog .portal-button.primary {
+  background: #eeece7;
+  color: #17191c;
+  border-color: #eeece7;
+}
+.auth-dialog .portal-button.primary:hover:not(:disabled) {
+  background: #fffdf8;
+}
+.auth-dialog .auth-switch {
+  margin-top: 20px;
+}
+.auth-dialog .auth-discretion {
+  margin-top: 20px;
+  font-size: 10px;
+}
+.auth-dialog .auth-consent {
+  align-items: start;
+}
+.auth-dialog .auth-footer {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 15%);
+  font-size: 10px;
+}
+.auth-dialog .auth-error {
+  color: #ffe2de;
+  background: #532a2a;
+}
+.auth-dialog .auth-success {
+  color: #e4f5e9;
+  background: #224431;
+}
+.auth-dialog :focus-visible {
+  outline: 2px solid #f5f3ef;
+  outline-offset: 4px;
+}
+.auth-dialog ::selection {
+  background: #e7e5df;
+  color: #17191c;
+}
+.auth-route-scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #0d1014;
+}
+.auth-scene-photo {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 52%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.75;
+}
+.auth-scene-copy {
+  position: absolute;
+  inset: 24px auto auto 6vw;
+  color: #f3f0e9;
+}
+.auth-scene-copy p {
+  margin-top: 18vh;
+  font: 500 clamp(48px, 5.4vw, 86px)/1.08 var(--serif);
+  max-width: 12ch;
+}
+.auth-scene-copy em {
+  color: #b9bec5;
+}
+.auth-scene-credit {
+  position: absolute;
+  right: 24px;
+  bottom: 18px;
+  color: #fff;
+  font-size: 10px;
+}
+.portal-loading img,
+.complete-profile > img {
+  filter: brightness(0.35);
+}
+@keyframes glass-arrive {
+  from {
+    opacity: 0.7;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .auth-dialog {
+    background: #24262b;
+  }
+}
+@media (max-width: 600px) {
+  .auth-dialog {
+    width: calc(100% - 24px);
+    max-height: calc(100dvh - 24px);
+    border-radius: 16px;
+  }
+  .auth-dialog .auth-main {
+    padding: 8px 24px 20px;
+  }
+  .auth-mark {
+    width: 82px;
+    height: 82px;
+  }
+  .auth-dialog .auth-card h1 {
+    font-size: 34px;
+  }
+  .auth-dialog .auth-form input:not([type="checkbox"]) {
+    font-size: 16px;
+  }
+  .auth-dialog .auth-fields-row {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .auth-scene-photo {
+    width: 100%;
+    opacity: 0.65;
+  }
+  .auth-scene-copy {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-dialog[open] {
+    animation: none;
+  }
+}

@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.env*
+!.env.example
+!.env.production.example
+data/
+*.sqlite*
+*.db*
+test-results/
+work/
+dist-pages/
+dist-static/
+*.zip

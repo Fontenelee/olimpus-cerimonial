@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.env*
+data
+work
+out
+dist-pages
+dist-static
+test-results
+*.sqlite*
+*.db*
+*.tsbuildinfo

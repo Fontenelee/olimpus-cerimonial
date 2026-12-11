@@ -1,0 +1,19 @@
+services:
+  olimpus:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      OLIMPUS_LOCAL_MODE: 'false'
+      OLIMPUS_DATA_DIR: /app/data
+      HOST: 0.0.0.0
+      PORT: '3000'
+    ports:
+      - '127.0.0.1:3000:3000'
+    volumes:
+      - olimpus-data:/app/data
+volumes:
+  olimpus-data:

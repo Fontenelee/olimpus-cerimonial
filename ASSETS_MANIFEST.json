@@ -1,0 +1,163 @@
+{
+  "briefing_date_local": "2026-12-09",
+  "timezone": "America/Sao_Paulo",
+  "note": "Cópias dos arquivos públicos acessíveis; imagens preservadas sem recorte, expansão de cenário ou retoque. As fotos 01 e 02 pertencem ao mesmo casamento.",
+  "assets": [
+    {
+      "id": "brand-logo",
+      "path": "assets/brand/olimpus-logo-original.webp",
+      "source": "Anexo fornecido pelo usuário",
+      "original_filename": "941120416_18039556298854403_6091962524818608809_n.webp",
+      "width": 150,
+      "height": 150,
+      "aspect_ratio": "1:1",
+      "credit": null,
+      "usage": "Logo oficial fornecida. Preservar composição e proporção; solicitar original maior para acabamento final.",
+      "alt": "Olimpus Cerimonial",
+      "focal_point": "50% 50%"
+    },
+    {
+      "id": "gustavo-rafa-01",
+      "path": "assets/photos/casamento-gustavo-rafa-01.jpg",
+      "source_post": "https://www.instagram.com/olimpuscerimonial/p/DdCgsSzgVPO/",
+      "event_id": "casamento-gustavo-rafa",
+      "post_date": "2026-09-08",
+      "event_date": null,
+      "width": 3072,
+      "height": 4096,
+      "aspect_ratio": "3:4",
+      "orientation": "portrait",
+      "original_16_9": false,
+      "credit": "@fotosrapha_ — crédito indicado na legenda da publicação",
+      "alt": "Casal de noivos em um corredor de cerimônia cercado por flores brancas, vegetação e luzes.",
+      "usage": "Fotografia vertical de alta resolução. Preservar o casal e o contexto; avaliar manualmente qualquer recorte horizontal.",
+      "focal_point": "50% 50%",
+      "variants": [
+        {
+          "path": "public/images/casamento-gustavo-rafa-01-480.webp",
+          "width": 480,
+          "height": 640,
+          "bytes": 72588
+        },
+        {
+          "path": "public/images/casamento-gustavo-rafa-01-800.webp",
+          "width": 800,
+          "height": 1067,
+          "bytes": 169594
+        },
+        {
+          "path": "public/images/casamento-gustavo-rafa-01-1200.webp",
+          "width": 1200,
+          "height": 1600,
+          "bytes": 321998
+        }
+      ]
+    },
+    {
+      "id": "gustavo-rafa-02",
+      "path": "assets/photos/casamento-gustavo-rafa-02.jpg",
+      "source_post": "https://www.instagram.com/olimpuscerimonial/p/DdCgsSzgVPO/",
+      "event_id": "casamento-gustavo-rafa",
+      "post_date": "2026-09-08",
+      "event_date": null,
+      "width": 3072,
+      "height": 4096,
+      "aspect_ratio": "3:4",
+      "orientation": "portrait",
+      "original_16_9": false,
+      "credit": "@fotosrapha_ — crédito indicado na legenda da publicação",
+      "alt": "Casal de noivos junto a um carro clássico escuro, sob árvores e luzes de uma celebração.",
+      "usage": "Segunda fotografia do mesmo casamento; não contabilizar como um novo evento. Preservar enquadramento na galeria.",
+      "focal_point": "50% 50%",
+      "variants": [
+        {
+          "path": "public/images/casamento-gustavo-rafa-02-480.webp",
+          "width": 480,
+          "height": 640,
+          "bytes": 57694
+        },
+        {
+          "path": "public/images/casamento-gustavo-rafa-02-800.webp",
+          "width": 800,
+          "height": 1067,
+          "bytes": 120652
+        },
+        {
+          "path": "public/images/casamento-gustavo-rafa-02-1200.webp",
+          "width": 1200,
+          "height": 1600,
+          "bytes": 209536
+        }
+      ]
+    },
+    {
+      "id": "brinde-01",
+      "path": "assets/photos/brinde-casamento-01.jpg",
+      "source_post": "https://www.instagram.com/olimpuscerimonial/p/DRpunQxDmXe/",
+      "event_id": null,
+      "post_date": "2025-11-29",
+      "event_date": null,
+      "width": 624,
+      "height": 468,
+      "aspect_ratio": "4:3",
+      "orientation": "landscape",
+      "original_16_9": false,
+      "credit": null,
+      "credit_note": "Crédito de fotógrafo não identificado na legenda pública consultada. Não atribuir autoria por suposição.",
+      "alt": "Detalhe de um brinde, com taças diante de um vestido de noiva em renda.",
+      "usage": "Imagem de apoio de pequena dimensão; não usar como hero amplo nem afirmar resolução superior à disponível.",
+      "focal_point": "50% 50%",
+      "variants": [
+        {
+          "path": "public/images/brinde-casamento-01-360.webp",
+          "width": 360,
+          "height": 270,
+          "bytes": 11448
+        },
+        {
+          "path": "public/images/brinde-casamento-01-624.webp",
+          "width": 624,
+          "height": 468,
+          "bytes": 23466
+        }
+      ]
+    },
+    {
+      "id": "brand-logo-transparent",
+      "path": "assets/brand/olimpus-logo-transparent.png",
+      "source": "Edição image_gen do original fornecido, solicitada pelo usuário para remover fundo preto.",
+      "source_asset": "assets/brand/olimpus-logo-original.webp",
+      "prompt": "assets/brand/olimpus-logo-transparent.prompt.txt",
+      "width": 1254,
+      "height": 1254,
+      "alpha": true,
+      "usage": "Logo exibida no cabeçalho, rodapé, popup e portal. Original preservado; derivada transparente não substitui um arquivo vetorial oficial.",
+      "variants": [
+        {
+          "path": "public/brand/olimpus-logo-transparent.webp",
+          "width": 300,
+          "height": 300,
+          "alpha": true
+        }
+      ]
+    }
+  ],
+  "generated_assets": [
+    {
+      "path": "public/images/column-static.webp",
+      "source": "Captura da cena autoral src/components/ColumnScene.tsx",
+      "width": 300,
+      "height": 360,
+      "alt": "",
+      "decorative": true
+    },
+    {
+      "path": "public/images/og-olimpus.jpg",
+      "source": "Composição scripts/assets.mjs com logo original e foto casamento-gustavo-rafa-01.jpg",
+      "width": 1200,
+      "height": 630,
+      "event_id": "casamento-gustavo-rafa",
+      "credit": "Fotografia: @fotosrapha_"
+    }
+  ]
+}

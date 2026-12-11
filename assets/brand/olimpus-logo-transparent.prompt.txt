@@ -1,0 +1,5 @@
+Ferramenta: image_gen integrada, edição com fundo transparente.
+Origem: assets/brand/olimpus-logo-original.webp, fornecida pelo usuário.
+Pedido: remover o fundo preto da logo para uso no site. Original preservado.
+Prompt exato:
+Use case: background-extraction. Edit the supplied official Olimpus Cerimonial logo for website use. Remove ONLY the solid black square background and all black backdrop between the silver marks, leaving genuine alpha transparency. Preserve precisely the existing classical column symbol, silver metallic lettering, spelling OLIMPUS and CERIMONIAL, proportions, placement, fine lines and highlights. Do not redesign, add symbols, recolor, change typefaces or add a shadow/backplate. Keep the square canvas and same composition, with clean antialiased transparent edges. The output must be a transparent PNG logo, not a checkerboard illustration.

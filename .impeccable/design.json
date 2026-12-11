@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T01:38:04.768Z",
+  "title": "Design System: Olimpus Cerimonial",
+  "extensions": {
+    "colorMeta": {
+      "silver": {
+        "role": "primary",
+        "displayName": "Prata acetinada"
+      },
+      "dark": {
+        "role": "primary",
+        "displayName": "Preto profundo"
+      },
+      "light": {
+        "role": "neutral",
+        "displayName": "Branco editorial"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Cinza de leitura em fundo claro"
+      },
+      "muted-dark": {
+        "role": "neutral",
+        "displayName": "Cinza de leitura em fundo escuro"
+      },
+      "paper-section": {
+        "role": "neutral",
+        "displayName": "Papel de seção"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Superfície reservada na raiz, sem aplicação atual"
+      },
+      "auth-glass": {
+        "role": "neutral",
+        "displayName": "Vidro escuro do acesso"
+      },
+      "auth-backdrop": {
+        "role": "neutral",
+        "displayName": "Fundo translúcido do modal"
+      },
+      "auth-fallback": {
+        "role": "neutral",
+        "displayName": "Fundo opaco sem desfoque"
+      },
+      "auth-heading": {
+        "role": "neutral",
+        "displayName": "Branco de títulos e campos"
+      },
+      "auth-button": {
+        "role": "neutral",
+        "displayName": "Prata clara da ação de acesso"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Título principal",
+        "purpose": "Cormorant Garamond 500 local; normal e itálico. Ênfase serifada em prata."
+      },
+      "headline": {
+        "displayName": "Título de seção",
+        "purpose": "Hierarquia editorial com text-wrap balance."
+      },
+      "body": {
+        "displayName": "Texto de leitura",
+        "purpose": "Manrope 400 local. Arquivos 500 e 600 disponíveis para rótulos e ações."
+      },
+      "label": {
+        "displayName": "Rótulo funcional",
+        "purpose": "Manrope 500 nos formulários."
+      },
+      "auth-title": {
+        "displayName": "Título de acesso",
+        "purpose": "Cormorant 500, centralizado; 34px até 600px."
+      },
+      "auth-body": {
+        "displayName": "Introdução de acesso",
+        "purpose": "Manrope em texto centralizado sobre vidro."
+      },
+      "auth-control": {
+        "displayName": "Campo de acesso",
+        "purpose": "Manrope; 16px até 600px."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "control-transition",
+        "value": "background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease",
+        "purpose": "Estados de botões, links, campos e summary."
+      },
+      {
+        "name": "faq-toggle",
+        "value": "transform 0.2s ease",
+        "purpose": "O traço vertical do sinal de mais gira de 90deg a 0deg ao abrir."
+      },
+      {
+        "name": "column-delay",
+        "value": "1800ms",
+        "purpose": "Adia detecção e ativação da cena 3D."
+      },
+      {
+        "name": "column-pointer",
+        "value": "rotation.y = (clientX / innerWidth - 0.5) * 0.14; rotation.x = (clientY / innerHeight - 0.5) * 0.07",
+        "purpose": "Renderização sob demanda; sem loop contínuo. Pausa fora de vista ou com documento oculto."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation: none !important; transition: none !important; scroll-behavior: auto",
+        "purpose": "prefers-reduced-motion: reduce também impede habilitação da coluna 3D."
+      },
+      {
+        "name": "auth-glass-arrive",
+        "value": "220ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "De opacity .7 / translateY(12px) para opacity 1 / translateY(0); sem animação em prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile-max",
+        "value": "767px"
+      },
+      {
+        "name": "tablet-min",
+        "value": "768px"
+      },
+      {
+        "name": "tablet-max",
+        "value": "1099px"
+      },
+      {
+        "name": "desktop-min",
+        "value": "1100px"
+      },
+      {
+        "name": "wide-min",
+        "value": "1600px"
+      },
+      {
+        "name": "auth-mobile-max",
+        "value": "600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "CTA claro",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal sobre fundo escuro, com seta inline e foco visível.",
+      "html": "<div class=\"preview\"><button class=\"ds-button\" type=\"button\">Planejar meu evento<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M4 12h15m-6-6 6 6-6 6\"/></svg></button></div>",
+      "css": ".preview{background:var(--dark,#0b0b0d);padding:24px}.ds-button{display:inline-flex;align-items:center;justify-content:space-between;gap:28px;min-height:54px;padding:15px 23px;background:var(--light,#f5f3ef);border:1px solid var(--light,#f5f3ef);color:var(--dark,#0b0b0d);font:600 14px/1.4 var(--sans,Manrope,Arial,sans-serif);border-radius:6px;cursor:pointer;transition:background-color .2s,color .2s,border-color .2s}.ds-button:hover{background:var(--silver,#d4d2cf);filter:brightness(.93)}.ds-button:focus-visible{outline:2px solid #73737b;outline-offset:5px}.ds-button:disabled{opacity:.55;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-button{transition:none}}"
+    },
+    {
+      "name": "CTA escuro",
+      "kind": "button",
+      "refersTo": "button-dark",
+      "description": "Ação sólida em superfície clara.",
+      "html": "<button class=\"ds-dark\" type=\"button\">Continuar<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M4 12h15m-6-6 6 6-6 6\"/></svg></button>",
+      "css": ".ds-dark{display:inline-flex;align-items:center;justify-content:space-between;gap:28px;min-height:54px;padding:15px 23px;background:var(--dark,#0b0b0d);border:1px solid var(--dark,#0b0b0d);color:var(--light,#f5f3ef);font:600 14px/1.4 var(--sans,Manrope,Arial,sans-serif);border-radius:6px;cursor:pointer;transition:background-color .2s,color .2s,border-color .2s}.ds-dark:hover{background:#313135;filter:brightness(.93)}.ds-dark:focus-visible{outline:2px solid #73737b;outline-offset:5px}.ds-dark:disabled{opacity:.55;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-dark{transition:none}}"
+    },
+    {
+      "name": "Campo de texto",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Campo com rótulo, placeholder, foco e estado inválido.",
+      "html": "<label class=\"ds-label\" for=\"ds-name\">Seu nome<input class=\"ds-field\" id=\"ds-name\" placeholder=\"Como podemos chamar você?\" autocomplete=\"name\"></label>",
+      "css": ".ds-label{display:block;color:var(--ink,#202023);font:500 12px/1.75 var(--sans,Manrope,Arial,sans-serif)}.ds-field{box-sizing:border-box;display:block;width:100%;max-width:100%;min-height:47px;margin-top:8px;padding:12px;border:1px solid #929096;border-radius:5px;background:transparent;color:var(--ink,#202023);caret-color:var(--ink,#202023);font:400 14px/1.75 var(--sans,Manrope,Arial,sans-serif);transition:background-color .2s,color .2s,border-color .2s}.ds-field::placeholder{color:#6d6b70;opacity:1}.ds-field:focus-visible{outline:2px solid #73737b;outline-offset:5px}.ds-field[aria-invalid=true]{border-color:#a02531}.ds-field:disabled{opacity:.55;cursor:not-allowed}@media(max-width:767px){.ds-field{font-size:16px}}@media(prefers-reduced-motion:reduce){.ds-field{transition:none}}"
+    },
+    {
+      "name": "Etapa do casamento",
+      "kind": "chip",
+      "refersTo": "stage-choice-selected",
+      "description": "Escolha por radio; a seleção usa prata e o foco permanece visível.",
+      "html": "<fieldset class=\"ds-choices\"><legend>Etapa do planejamento</legend><label><input type=\"radio\" name=\"ds-stage\" checked><span>Estou começando</span></label><label><input type=\"radio\" name=\"ds-stage\"><span>Já comecei a organizar</span></label></fieldset>",
+      "css": ".ds-choices{display:flex;flex-wrap:wrap;gap:12px;border:0;padding:24px;background:var(--dark,#0b0b0d);color:var(--light,#f5f3ef);font-family:var(--sans,Manrope,Arial,sans-serif)}.ds-choices legend{font-size:12px;color:var(--ink,#202023)}.ds-choices label{cursor:pointer}.ds-choices input{position:absolute;opacity:0;width:1px;height:1px}.ds-choices span{display:flex;align-items:center;min-height:45px;padding:10px 18px;border:1px solid #76767b;border-radius:6px;font-size:12px}.ds-choices input:checked+span{background:var(--silver,#d4d2cf);color:var(--dark,#0b0b0d);border-color:var(--silver,#d4d2cf)}.ds-choices input:focus-visible+span{outline:2px solid #8f8f99;outline-offset:5px}"
+    },
+    {
+      "name": "Navegação desktop",
+      "kind": "nav",
+      "description": "Links discretos, estado atual sublinhado e foco visível.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Exemplo de navegação\"><a href=\"#inicio\" aria-current=\"location\">Início</a><a href=\"#eventos\">Eventos</a><a href=\"#contato\">Contato</a></nav>",
+      "css": ".ds-nav{display:flex;gap:25px;align-items:center;background:#000;padding:24px;font:400 13px/1.75 var(--sans,Manrope,Arial,sans-serif)}.ds-nav a{position:relative;padding:12px 0;text-decoration:none;color:var(--muted-dark,#b8b6b2);transition:color .2s}.ds-nav a:hover,.ds-nav a[aria-current]{color:var(--light,#f5f3ef)}.ds-nav a[aria-current]:after{content:'';position:absolute;bottom:4px;left:0;width:18px;height:1px;background:var(--silver,#d4d2cf)}.ds-nav a:focus-visible{outline:2px solid #73737b;outline-offset:5px}@media(prefers-reduced-motion:reduce){.ds-nav a{transition:none}}"
+    },
+    {
+      "name": "Pergunta frequente",
+      "kind": "custom",
+      "description": "Disclosure nativo plano, com divisor e indicador de abertura.",
+      "html": "<details class=\"ds-faq\"><summary>Como funciona a primeira conversa?<span aria-hidden=\"true\"></span></summary><p>A equipe entende seu momento e orienta os próximos passos.</p></details>",
+      "css": ".ds-faq{border-top:1px solid var(--line,#d6d3cd);border-bottom:1px solid var(--line,#d6d3cd);color:var(--ink,#202023);font-family:var(--sans,Manrope,Arial,sans-serif)}.ds-faq summary{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:70px;padding:24px 0;list-style:none;cursor:pointer;font-size:14px;font-weight:500}.ds-faq summary::-webkit-details-marker{display:none}.ds-faq summary:focus-visible{outline:2px solid #73737b;outline-offset:5px}.ds-faq summary span{position:relative;width:14px;height:14px;flex-shrink:0}.ds-faq summary span:before,.ds-faq summary span:after{content:'';position:absolute;background:currentColor;left:0;top:6px;width:14px;height:1px}.ds-faq summary span:after{transform:rotate(90deg);transition:transform .2s}.ds-faq[open] summary span:after{transform:rotate(0)}.ds-faq p{padding:0 35px 26px 0;margin:0;font-size:14px;line-height:1.75;color:var(--muted,#5c5b60)}@media(prefers-reduced-motion:reduce){.ds-faq summary span:after{transition:none}}"
+    },
+    {
+      "name": "Popup de acesso em vidro",
+      "kind": "custom",
+      "refersTo": "auth-dialog",
+      "description": "Material de autenticação aprovado pelo usuário. No produto: dialog modal nativo, foco inicial no título, Escape/botão/fundo para fechar e retorno ao acionador. Prévia estática do material e controles; não simula autenticação.",
+      "html": "<section class=\"ds-auth\"><button type=\"button\" class=\"ds-auth-close\" aria-label=\"Fechar login\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"m6 6 12 12M18 6 6 18\"/></svg></button><h2>Bom ter você por aqui.</h2><p>Acesse sua conversa com a Olimpus.</p><label>E-mail ou telefone<input placeholder=\"Seu e-mail ou telefone\" autocomplete=\"username\"></label><button type=\"button\" class=\"ds-auth-primary\">Entrar</button></section>",
+      "css": ".ds-auth{position:relative;width:min(520px,100%);padding:40px;border:1px solid rgb(255 255 255 / 26%);border-radius:20px;background:rgb(27 29 32 / 80%);color:#f8f6f1;backdrop-filter:blur(28px) saturate(125%);-webkit-backdrop-filter:blur(28px) saturate(125%);font:400 13px/1.65 var(--sans,Manrope,Arial,sans-serif);color-scheme:dark}.ds-auth h2{margin:0;text-align:center;color:#fffdf8;font:500 38px/1.08 var(--serif,\"Cormorant Garamond\",Georgia,serif);letter-spacing:-.015em}.ds-auth p{text-align:center;color:#d3d3d5}.ds-auth label{display:block;margin-top:18px;color:#f5f3ef;font-size:12px;font-weight:500}.ds-auth input{display:block;width:100%;min-height:46px;margin-top:8px;padding:12px;border:1px solid #898c94;border-radius:7px;background:rgb(255 255 255 / 8%);color:#fffdf8;font:400 15px/1.75 var(--sans,Manrope,Arial,sans-serif)}.ds-auth input::placeholder{color:#bfc1c7;opacity:1}.ds-auth-primary{width:100%;min-height:46px;margin-top:14px;padding:12px 18px;border:1px solid #eeece7;border-radius:6px;background:#eeece7;color:#17191c;font:600 13px/1.5 var(--sans,Manrope,Arial,sans-serif);cursor:pointer}.ds-auth-primary:hover:not(:disabled){background:#fffdf8}.ds-auth-primary:disabled{opacity:.5;cursor:not-allowed}.ds-auth-close{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:#ece9e3;cursor:pointer}.ds-auth-close:hover{background:rgb(255 255 255 / 12%)}.ds-auth :focus-visible{outline:2px solid #f5f3ef;outline-offset:4px}@supports not (backdrop-filter:blur(1px)){.ds-auth{background:#24262b}}@media(max-width:600px){.ds-auth{padding:40px 24px 20px;border-radius:16px}.ds-auth h2{font-size:34px}.ds-auth input{font-size:16px}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Arquitetura de momentos",
+    "overview": "Monocromia, espaço editorial, serifas, prata acetinada e fotografias em cores naturais definem o sistema. A identidade preserva a logo original e apresenta o cerimonial com serenidade e cuidado, deixando as imagens reais conduzir a emoção.\n\nA profundidade vem da alternância tonal, das linhas finas e da escultura prateada. A interface permanece legível e utilizável quando efeitos e movimento não estão disponíveis. Esta documentação registra a direção já estabelecida em DIRECTION.md e a implementação de src/app/globals.css e src/components; não introduz uma nova identidade.\n\nPor pedido explícito do usuário, o acesso ganhou uma extensão localizada de vidro escuro/prateado e a logo exibida perdeu o fundo preto. O material do popup está em src/app/auth-glass.css e nos componentes AuthFrame, AuthPopup e AuthPanel; esta exceção não redefine as superfícies editoriais nem o painel de conversas.",
+    "keyCharacteristics": [
+      "Monocromia com prata acetinada.",
+      "Serifas expressivas e texto funcional em Manrope.",
+      "Fotografias reais com proporções preservadas.",
+      "Superfícies planas, linhas finas e espaço editorial.",
+      "Movimento discreto com alternativa estática."
+    ],
+    "rules": [],
+    "dos": [
+      "Do preservar a logo original e a paleta preta, prata e branca.",
+      "Do usar somente os pesos locais de Cormorant Garamond e Manrope disponíveis.",
+      "Do manter fotografias reais, créditos e proporções sem distorção.",
+      "Do preservar foco visível, teclado e alternativa estática à escultura.",
+      "Do manter imagens antes do texto nos blocos editoriais mobile."
+    ],
+    "donts": [
+      "Don't substituir fotos do portfólio por eventos gerados ou fictícios.",
+      "Don't aplicar sombras aos controles ou transformar listas editoriais em cartões elevados sem uma revisão explícita da direção.",
+      "Don't colocar a escultura ou o contato flutuante sobre rostos, texto ou controles.",
+      "Don't tornar movimento ou WebGL necessários à leitura e à navegação."
+    ]
+  }
+}
