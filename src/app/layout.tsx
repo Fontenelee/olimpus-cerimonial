@@ -33,17 +33,15 @@ const sans = localFont({
   adjustFontFallback: "Arial",
 });
 export const metadata: Metadata = {
-  title: "Olimpus Cerimonial | Assessoria e cerimonial em Brasília",
-  description:
-    "Cuidado e organização para viver sua celebração. Conheça a Olimpus Cerimonial, as modalidades de assessoria para casamentos e o atendimento para formaturas sob consulta.",
+  title: site.seoTitle,
+  description: site.seoDescription,
   robots: { index: false, follow: false },
   metadataBase: new URL(site.domain || "http://127.0.0.1:3000"),
-  icons: { icon: "/brand/olimpus-logo-transparent.webp" },
+  icons: { icon: site.logo },
   ...(site.domain ? { alternates: { canonical: "/" } } : {}),
   openGraph: {
-    title: "Olimpus Cerimonial — Cada grande momento",
-    description:
-      "Assessoria e cerimonial para organizar os detalhes e deixar você viver sua celebração.",
+    title: site.seoTitle,
+    description: site.seoDescription,
     locale: "pt_BR",
     type: "website",
     images: [

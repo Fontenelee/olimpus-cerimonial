@@ -1,0 +1,31 @@
+import {cp,mkdir,mkdtemp,readFile,writeFile,symlink,stat} from 'node:fs/promises';
+import {spawnSync} from 'node:child_process';
+import {join,resolve,relative,extname} from 'node:path';
+import {createServer} from 'node:http';
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+await mkdir('work',{recursive:true});
+const fixture=await mkdtemp(resolve('work/content-routes-'));
+for(const path of ['src','public','scripts','package.json','package-lock.json','tsconfig.json','next-env.d.ts'])await cp(path,join(fixture,path),{recursive:true});
+await symlink(resolve('node_modules'),join(fixture,'node_modules'),process.platform==='win32'?'junction':'dir');
+const data=JSON.parse(await readFile(join(fixture,'src/content/site-data.json'),'utf8'));
+data.site.phone='(61) 99999-0000';data.site.whatsappNumber='5561999990000';data.site.hero.title='Um título de teste sem o sufixo original';
+data.site.logo='/uploads/teste.webp';data.photos.ceremony.src='/uploads/teste.webp';data.site.graduation.photo='/uploads/teste.webp';
+await mkdir(join(fixture,'public/uploads'),{recursive:true});await cp('public/brand/olimpus-logo-transparent.webp',join(fixture,'public/uploads/teste.webp'));
+const page={id:'teste-1',slug:'teste-publicado',title:'Página sintética publicada',description:'Validação de rota adicional',body:'Primeiro parágrafo.\n\n<script>alert("não executar")</script>',image:'/uploads/teste.webp',imageAlt:'Imagem de teste',published:true};
+data.pages=[page,{...page,id:'teste-2',slug:'teste-oculto',published:false}];
+await writeFile(join(fixture,'src/content/site-data.json'),JSON.stringify(data,null,2));
+const build=spawnSync(process.execPath,['scripts/build-pages.mjs'],{cwd:fixture,env:{...process.env,PAGES_BASE_PATH:'/olimpus-cerimonial',PAGES_SITE_URL:'https://fontenelee.github.io/olimpus-cerimonial',PAGES_OUTPUT:'dist-pages'},stdio:'inherit'});
+assert.equal(build.status,0,'Build com páginas adicionais');
+const root=join(fixture,'dist-pages');const prefix='/olimpus-cerimonial';const report=[];
+const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://local').pathname;if(!path.startsWith(prefix+'/'))throw Error();let file=resolve(root,'.'+path.slice(prefix.length));if(relative(root,file).startsWith('..'))throw Error();if((await stat(file)).isDirectory())file=join(file,'index.html');res.writeHead(200,{'content-type':({'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.woff2':'font/woff2'})[extname(file)]||'application/octet-stream'});res.end(await readFile(file));}catch{res.writeHead(404);res.end();}});
+await new Promise(r=>server.listen(3007,'127.0.0.1',r));const browser=await chromium.launch({channel:'msedge',headless:true});
+try{
+ const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));const base='http://127.0.0.1:3007'+prefix;
+ await page.goto(base+'/');assert.equal(await page.locator('h1').innerText(),data.site.hero.title);assert.equal(await page.getByRole('link',{name:'(61) 99999-0000'}).getAttribute('href'),'tel:61999990000');assert.ok(await page.locator('a[href="https://wa.me/5561999990000"]').count()>0);report.push('Telefone, WhatsApp e título editados aparecem na página pública');
+ assert.ok(await page.locator('img[src="/olimpus-cerimonial/uploads/teste.webp"]').first().evaluate(img=>img.complete&&img.naturalWidth>0));report.push('Imagens enviadas usam o caminho correto da subpasta');
+ await page.getByRole('link',{name:'Página sintética publicada'}).click();await page.getByRole('heading',{name:'Página sintética publicada'}).waitFor();assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://fontenelee.github.io/olimpus-cerimonial/paginas/teste-publicado/');assert.equal(await page.locator('.content-page>p').last().innerText(),'<script>alert("não executar")</script>');assert.equal(await page.locator('.content-page script').count(),0);report.push('Página adicional compila, tem URL própria e trata HTML como texto');
+ await page.getByRole('link',{name:'Voltar ao início',exact:true}).click();await page.waitForURL(base+'/');assert.equal((await page.request.get(base+'/paginas/teste-oculto/')).status(),404);assert.equal(await page.getByRole('link',{name:'Página sintética publicada'}).count(),1);report.push('Navegação funciona e página oculta não é publicada');
+ assert.deepEqual(errors,[]);report.push('Nenhum erro de execução');
+}finally{await browser.close();await new Promise(r=>server.close(r));await mkdir('test-results/admin',{recursive:true});await writeFile('test-results/admin/content-pages.json',JSON.stringify({checks:report,fixture},null,2));}
+console.log(JSON.stringify({passed:report.length,total:5}));

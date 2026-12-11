@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { navigation } from "@/content/site";
+import { navigation, site } from "@/content/site";
 import { Arrow } from "./Icons";
 export function Header() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -47,12 +47,12 @@ export function Header() {
       <header className="header">
         <div className="header-inner">
           <a
-            href="#inicio"
+            href="/#inicio"
             className="brand"
             aria-label="Olimpus Cerimonial — início"
           >
             <img
-              src="/brand/olimpus-logo-transparent.webp"
+              src={site.logo}
               width="90"
               height="90"
               alt="Olimpus Cerimonial"
@@ -62,7 +62,7 @@ export function Header() {
             {navigation.map(([id, label]) => (
               <a
                 key={id}
-                href={`#${id}`}
+                href={`/#${id}`}
                 aria-current={active === id ? "location" : undefined}
               >
                 {label}
@@ -72,7 +72,7 @@ export function Header() {
           <a className="account-entry" href="/entrar/">
             Minha área
           </a>
-          <a className="header-cta" href="#contato">
+          <a className="header-cta" href="/#contato">
             Planejar meu evento
             <Arrow diagonal />
           </a>
@@ -103,7 +103,7 @@ export function Header() {
           >
             <div className="menu-top">
               <img
-                src="/brand/olimpus-logo-transparent.webp"
+                src={site.logo}
                 width="90"
                 height="90"
                 alt="Olimpus Cerimonial"
@@ -114,7 +114,7 @@ export function Header() {
             </div>
             <nav aria-label="Navegação mobile">
               {navigation.map(([id, label]) => (
-                <a key={id} href={`#${id}`} onClick={() => closeMenu(id)}>
+                <a key={id} href={`/#${id}`} onClick={() => closeMenu(id)}>
                   {label}
                   <Arrow diagonal />
                 </a>
@@ -135,7 +135,7 @@ export function Header() {
       <noscript>
         <nav className="no-js-navigation" aria-label="Navegação sem JavaScript">
           {navigation.map(([id, label]) => (
-            <a href={`#${id}`} key={id}>
+            <a href={`/#${id}`} key={id}>
               {label}
             </a>
           ))}

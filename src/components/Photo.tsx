@@ -15,8 +15,8 @@ export function Photo({
   return (
     <img
       className={className}
-      src={`/images/${p.name}-${widths[1]}.webp`}
-      srcSet={widths.map((w) => `/images/${p.name}-${w}.webp ${w}w`).join(", ")}
+      src={p.src || `/images/${p.name}-${widths[1]}.webp`}
+      srcSet={p.src ? undefined : widths.map((w) => `/images/${p.name}-${w}.webp ${w}w`).join(", ")}
       sizes={sizes}
       width={p.width}
       height={p.height}

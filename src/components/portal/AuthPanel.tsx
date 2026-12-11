@@ -1,4 +1,5 @@
 "use client";
+import { site, photos } from "@/content/site";
 import { useState } from "react";
 import { authRequest } from "@/lib/portal-client";
 import { registrationSchema, normalizePhone } from "@/lib/portal-validation";
@@ -138,7 +139,7 @@ export function AuthPanel({
         <div className="auth-main">
           <img
             className="auth-mark"
-            src="/brand/olimpus-logo-transparent.webp"
+            src={site.logo}
             width="96"
             height="96"
             alt="Olimpus Cerimonial"
@@ -404,7 +405,9 @@ export function AuthPanel({
             </p>
           </div>
           <footer className="auth-footer">
-            <span>Olimpus Cerimonial · Brasília</span>
+            <span>
+              {site.name} · {site.city}
+            </span>
             <a href="/privacidade/" target="_blank" rel="noopener noreferrer">
               Privacidade
             </a>

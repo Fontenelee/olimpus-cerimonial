@@ -7,9 +7,9 @@ const report={checks:[],errors:[],failedRequests:[]};
 const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.txt':'text/plain'};
 const server=createServer(async(req,res)=>{try{
  const path=new URL(req.url,'http://localhost').pathname;
- const prefixed=path.startsWith('/repo-teste/');
+ const prefixed=path.startsWith('/olimpus-cerimonial/');
  const root=resolve(prefixed?'dist-pages':'dist-static');
- const rest=prefixed?path.slice('/repo-teste'.length):path;
+ const rest=prefixed?path.slice('/olimpus-cerimonial'.length):path;
  let file=resolve(root,'.'+decodeURIComponent(rest));
  if(relative(root,file).startsWith('..')){res.writeHead(403);res.end();return;}
  if((await stat(file)).isDirectory())file=join(file,'index.html');
@@ -19,7 +19,7 @@ await new Promise(r=>server.listen(3006,'127.0.0.1',r));
 const browser=await chromium.launch({channel:'msedge',headless:true});
 async function check(name,fn){try{await fn();report.checks.push({name,passed:true});console.log('PASS',name);}catch(e){report.checks.push({name,passed:false,error:e.message});console.log('FAIL',name,e.message);}}
 try{
- for(const prefix of ['', '/repo-teste']){
+ for(const prefix of ['', '/olimpus-cerimonial']){
   const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
   const apiRequests=[];
   page.on('pageerror',e=>report.errors.push(e.message));
@@ -30,7 +30,7 @@ try{
    await page.goto(base+'/');await page.evaluate(()=>document.fonts.ready);
    assert.equal(await page.locator('h1').count(),1);
    assert.equal(await page.locator('img').evaluateAll(imgs=>imgs.filter(i=>i.getBoundingClientRect().top<innerHeight).every(i=>i.complete&&i.naturalWidth>0)),true);
-   if(prefix)assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),'https://exemplo.github.io/repo-teste/');
+   if(prefix)assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),'https://fontenelee.github.io/olimpus-cerimonial/');
   });
   await check(`Popup sem chamadas de backend em ${prefix||'raiz'}`,async()=>{
    await page.getByRole('link',{name:'Minha área',exact:true}).click();await page.locator('.auth-dialog[open]').waitFor();

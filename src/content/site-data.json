@@ -1,0 +1,248 @@
+{
+  "version": 1,
+  "site": {
+    "name": "Olimpus Cerimonial",
+    "city": "Brasília",
+    "whatsappNumber": "",
+    "links": {
+      "whatsapp": "https://wa.me/message/VJPE2LYVIWRNO1",
+      "proposal": "https://pro.wedy.com/camila-cl5-1t5j/form/lead/",
+      "instagram": "https://www.instagram.com/olimpuscerimonial/"
+    },
+    "hero": {
+      "label": "Olimpus Cerimonial · Brasília",
+      "title": "Cada grande momento merece uma condução à altura.",
+      "description": "Assessoria e cerimonial para organizar os detalhes e deixar você viver a sua celebração."
+    },
+    "about": {
+      "title": "O cuidado começa antes do grande dia",
+      "description": "Somos a Olimpus Cerimonial. Cuidamos da organização e da condução de celebrações para que você viva o seu momento com tranquilidade.",
+      "person": "Camila Carvalho é a cerimonialista apresentada pela Olimpus. Conheça as possibilidades de assessoria e cerimonial e encontre, em uma conversa, o apoio que faz sentido para você."
+    },
+    "wedding": {
+      "title": "Para viver cada instante do seu casamento",
+      "description": "Cada história tem seu tempo. E cada planejamento, um ponto de partida. Da primeira ideia à condução da celebração, vamos conversar sobre o apoio que você procura."
+    },
+    "graduation": {
+      "enabled": true,
+      "title": "Sua conquista merece uma celebração à altura",
+      "description": "Um novo capítulo começa com uma conquista compartilhada. Conte o que você e sua turma estão planejando e quais necessidades de cerimonial querem conversar com a equipe.",
+      "note": "Atendimento sob consulta. O escopo é definido com a equipe a partir das necessidades da turma.",
+      "photo": ""
+    },
+    "guests": [
+      "Até 50 pessoas",
+      "51 a 100 pessoas",
+      "101 a 200 pessoas",
+      "201 a 300 pessoas",
+      "Mais de 300 pessoas",
+      "Ainda não sei"
+    ],
+    "services": [
+      {
+        "title": "Cerimonial do Dia",
+        "description": "A coordenação da celebração para quem já avançou na organização.",
+        "detail": "Para conversar sobre a condução do que você já planejou."
+      },
+      {
+        "title": "Assessoria Parcial",
+        "description": "Apoio para continuar um planejamento que já começou.",
+        "detail": "Para entender os próximos passos e dar continuidade aos preparativos."
+      },
+      {
+        "title": "Assessoria Completa",
+        "description": "Acompanhamento desde as etapas iniciais dos preparativos.",
+        "detail": "Para começar essa jornada com orientação e organização."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Qual modalidade de assessoria faz sentido para mim?",
+        "answer": "Depende do momento do seu planejamento. O Cerimonial do Dia é voltado a quem já avançou na organização; a Assessoria Parcial apoia os preparativos em andamento; e a Assessoria Completa acompanha desde as etapas iniciais. A equipe pode orientar sua escolha e detalhar o escopo em uma conversa."
+      },
+      {
+        "question": "O que preciso informar para conversar sobre uma proposta?",
+        "answer": "Comece pelo tipo de evento, cidade, data prevista e uma estimativa de convidados. Conte também em que etapa está e qual apoio procura. Você pode usar nosso briefing opcional ou falar diretamente pelos canais oficiais."
+      },
+      {
+        "question": "Ainda não defini a data. Posso entrar em contato?",
+        "answer": "Sim. Selecione “Ainda não defini” no briefing e conte o que já imaginou para a celebração. A conversa inicial ajuda a apresentar suas necessidades; ela não confirma disponibilidade nem reserva uma data."
+      },
+      {
+        "question": "Como funciona o atendimento para formaturas?",
+        "answer": "O atendimento é sob consulta. A comissão, a turma ou o formando pode apresentar o que está planejando e suas necessidades de cerimonial. Escopo, condições e possibilidades precisam ser conversados com a equipe."
+      },
+      {
+        "question": "Preencher o briefing já envia uma solicitação?",
+        "answer": "Não. As respostas ficam apenas nesta página. Ao final, você pode copiar o resumo e colá-lo em uma conversa no WhatsApp. Se preferir, use o formulário externo de proposta. Abrir um canal não envia dados nem confirma atendimento."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Conte o que imagina",
+        "description": "Apresente seu evento, suas ideias e o momento do planejamento."
+      },
+      {
+        "title": "Vamos entender juntos",
+        "description": "A conversa aproxima suas necessidades das possibilidades de atendimento."
+      },
+      {
+        "title": "Um próximo passo com clareza",
+        "description": "A equipe conversa sobre um escopo e uma proposta adequados ao seu evento."
+      }
+    ],
+    "phone": "",
+    "email": "",
+    "logo": "/brand/olimpus-logo-transparent.webp",
+    "seoTitle": "Olimpus Cerimonial | Assessoria e cerimonial em Brasília",
+    "seoDescription": "Cuidado e organização para viver sua celebração. Conheça a Olimpus Cerimonial, as modalidades de assessoria para casamentos e o atendimento para formaturas sob consulta.",
+    "footerLine1": "Presença nos detalhes.",
+    "footerLine2": "Leveza para viver.",
+    "events": {
+      "title": "O que fica é o que se vive.",
+      "name": "Gustavo & Rafa",
+      "description": "O encontro no altar, o abraço, a celebração. Dois registros de uma mesma história, com toda a emoção de um dia que pertence a eles.",
+      "credit": "@fotosrapha_",
+      "creditUrl": "https://www.instagram.com/fotosrapha_/"
+    },
+    "process": {
+      "title": "O primeiro passo é uma boa conversa.",
+      "description": "Escutar, entender e organizar. É assim que começamos."
+    },
+    "questions": {
+      "title": "Antes de começarmos.",
+      "description": "Algumas respostas para dar o próximo passo."
+    }
+  },
+  "photos": {
+    "ceremony": {
+      "name": "casamento-gustavo-rafa-01",
+      "alt": "Gustavo e Rafa no corredor da cerimônia, entre flores brancas, vegetação e luzes.",
+      "width": 1200,
+      "height": 1600,
+      "focal": "50% 50%",
+      "src": ""
+    },
+    "car": {
+      "name": "casamento-gustavo-rafa-02",
+      "alt": "Gustavo e Rafa se beijam junto a um carro clássico, sob as luzes da celebração.",
+      "width": 1200,
+      "height": 1600,
+      "focal": "50% 50%",
+      "src": ""
+    },
+    "toast": {
+      "name": "brinde-casamento-01",
+      "alt": "Detalhe de um brinde com taças, diante de um vestido de noiva em renda.",
+      "width": 624,
+      "height": 468,
+      "focal": "50% 50%",
+      "src": ""
+    }
+  },
+  "navigation": [
+    {
+      "id": "inicio",
+      "label": "Início"
+    },
+    {
+      "id": "quem-somos",
+      "label": "Quem somos"
+    },
+    {
+      "id": "eventos",
+      "label": "Eventos"
+    },
+    {
+      "id": "casamentos",
+      "label": "Casamentos"
+    },
+    {
+      "id": "formaturas",
+      "label": "Formaturas"
+    },
+    {
+      "id": "contato",
+      "label": "Contato"
+    }
+  ],
+  "privacy": [
+    {
+      "kind": "h1",
+      "text": "Sobre sua privacidade"
+    },
+    {
+      "kind": "p",
+      "text": "Esta página descreve o funcionamento do site institucional, do briefing opcional e dos recursos de atendimento quando ativados."
+    },
+    {
+      "kind": "h2",
+      "text": "Respostas do briefing"
+    },
+    {
+      "kind": "p",
+      "text": "O site mantém suas respostas somente na memória da página. Elas não são enviadas a um servidor, gravadas no armazenamento do navegador nem incluídas em ferramentas de análise. Recarregar ou fechar a página descarta as respostas."
+    },
+    {
+      "kind": "h2",
+      "text": "Cópia e compartilhamento"
+    },
+    {
+      "kind": "p",
+      "text": "Ao escolher “Copiar resumo”, o texto é copiado para a área de transferência do seu dispositivo. Ele permanece ali conforme as configurações do dispositivo. Abrir o WhatsApp não envia o resumo automaticamente: você decide se deseja colar e enviar a mensagem."
+    },
+    {
+      "kind": "h2",
+      "text": "Conta e conversas no site"
+    },
+    {
+      "kind": "p",
+      "text": "Quando cadastro e atendimento estiverem ativados em uma hospedagem com servidor, ao criar uma conta, seu nome, e-mail, telefone e CPF são registrados no servidor para identificar o cadastro e organizar o atendimento. A senha é armazenada em formato de hash; o CPF é criptografado e não aparece nas conversas. A verificação matemática do CPF não comprova a identidade de uma pessoa."
+    },
+    {
+      "kind": "p",
+      "text": "As mensagens e os dados do evento são guardados para manter o histórico. Cada cliente acessa somente sua conversa com a equipe. Integrantes autorizados da Olimpus podem atender os contatos e manter anotações internas. O grupo interno é exclusivo da equipe. As conversas não possuem criptografia de ponta a ponta."
+    },
+    {
+      "kind": "p",
+      "text": "Cookies necessários mantêm sua sessão autenticada. Sair encerra essa sessão. O login com Google, quando ativado, usa os dados básicos de identificação fornecidos pelo Google; CPF e telefone são preenchidos no próprio site. Nenhuma mensagem é enviada automaticamente ao WhatsApp."
+    },
+    {
+      "kind": "h2",
+      "text": "Disponibilidade do atendimento"
+    },
+    {
+      "kind": "p",
+      "text": "No site institucional hospedado no GitHub Pages, cadastro e conversas não estão ativados. Na instalação completa com servidor, contas e mensagens ficam no banco da hospedagem configurada. Os prazos de retenção, procedimentos de exclusão e os dados do responsável precisam ser definidos antes de abrir o cadastro ao público. Você pode solicitar correção ou exclusão à equipe pelos canais de atendimento."
+    },
+    {
+      "kind": "h2",
+      "text": "Serviços externos"
+    },
+    {
+      "kind": "p",
+      "text": "WhatsApp, Instagram e Wedy são serviços externos com suas próprias práticas de tratamento de dados. O formulário da Wedy é uma alternativa independente e não recebe automaticamente as respostas deste briefing."
+    },
+    {
+      "kind": "h2",
+      "text": "Armazenamento e hospedagem"
+    },
+    {
+      "kind": "p",
+      "text": "Este site não instala cookies de análise ou publicidade. Fontes e imagens originais são servidas junto com o site. Imagens externas adicionadas pela administração são carregadas de seus respectivos endereços. O site institucional é hospedado no GitHub Pages, cujo provedor pode tratar registros técnicos de acesso. O painel guarda rascunhos de conteúdo neste navegador e envia alterações autorizadas à API do GitHub. A chave de acesso da administração fica somente na memória da aba."
+    },
+    {
+      "kind": "h2",
+      "text": "Converse com a equipe"
+    },
+    {
+      "kind": "p",
+      "text": "Para conversar sobre as informações que você compartilhar pelos canais de atendimento, use o WhatsApp oficial da Olimpus ."
+    },
+    {
+      "kind": "p",
+      "text": "Esta é uma descrição funcional do site. Identificação do responsável, condições da hospedagem e procedimentos de atendimento aos titulares ainda precisam ser confirmados para a política da versão pública."
+    }
+  ],
+  "pages": []
+}

@@ -1,4 +1,16 @@
-# Validação da prévia — versão 2.1
+# Validação — versão 2.2
+
+## Painel administrativo — 11 de dezembro de 2026
+
+Painel `/admin/` conectado ao GitHub, dados em JSON validados e páginas estáticas adicionais. Build Node e exportações para raiz e subpasta aprovados. Verificações desta atualização:
+
+- `tests/admin.mjs`: 13/13, com API GitHub simulada e dados explicitamente sintéticos. Conexão e autorização, rascunho, ausência de token em armazenamento, validação de entradas, criação de página, imagem/textos no mesmo commit, preservação em conflito/falha, foco visível do erro no mobile, timeout/reconsulta da publicação, histórico e desconexão. Axe sem violações na superfície conectada examinada.
+- `tests/content-pages.mjs`: 5/5 em cópia isolada: telefone/WhatsApp/título editados, imagens em subpasta, rota própria de página, HTML tratado como texto, página oculta ausente e navegação funcionando.
+- Regressões: portal 29/29, popup glass 9/9, exportação estática 8/8. Total: 64 verificações aprovadas nesses cinco relatórios.
+
+Revisão visual independente inicial solicitou duas correções: erro fora da área visível e acompanhamento de publicação sem confirmação após esgotar as consultas. Ambas foram corrigidas e verificadas; Verdict Pass **ship**, limitado a esses dois achados. Documentação da extensão em `ADMIN_DESIGN_VALIDATION.md`, preservando DESIGN.md e sidecar. Detector executado uma vez: 12 avisos consultivos de variantes locais de fonte/cor, sem bloqueios. O capturador first-viewport da habilidade não iniciou Chrome; capturas interativas válidas foram obtidas com Edge/Playwright em 1440 e 390 px.
+
+Os testes simulados não representam gravação de contatos fictícios no repositório real. A conta, o telefone e a página de teste usados nas capturas nunca são conteúdo do site publicado. Chaves reais não fazem parte da entrega. Docker, Google/SMTP e atendimento com usuários reais na hospedagem definitiva continuam fora desta validação.
 
 ## Exportação para hospedagem — 11 de dezembro de 2026
 

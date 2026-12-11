@@ -13,7 +13,7 @@ export default function Home() {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: site.name,
-    description: "Assessoria e cerimonial de eventos em Brasília",
+    description: site.seoDescription,
     sameAs: [site.links.instagram],
     ...(site.domain ? { url: site.domain } : {}),
   };
@@ -29,8 +29,14 @@ export default function Home() {
             <div className="hero-copy">
               <p className="hero-label">{site.hero.label}</p>
               <h1>
-                {site.hero.title.replace("à altura.", "")}
-                <em>à altura.</em>
+                {site.hero.title.endsWith("à altura.") ? (
+                  <>
+                    {site.hero.title.slice(0, -9)}
+                    <em>à altura.</em>
+                  </>
+                ) : (
+                  site.hero.title
+                )}
               </h1>
               <p className="hero-description">{site.hero.description}</p>
               <div className="hero-actions-wrap">
@@ -67,7 +73,7 @@ export default function Home() {
               />
               <figcaption>
                 <span>Histórias que merecem ser vividas.</span>
-                <span>Gustavo &amp; Rafa</span>
+                <span>{site.events.name}</span>
               </figcaption>
             </figure>
             <Column />
@@ -122,11 +128,11 @@ export default function Home() {
                 <span>
                   Fotografia:{" "}
                   <a
-                    href="https://www.instagram.com/fotosrapha_/"
+                    href={site.events.creditUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    @fotosrapha_
+                    {site.events.credit}
                   </a>
                 </span>
               </figcaption>
@@ -134,15 +140,9 @@ export default function Home() {
           }
         >
           <span className="section-caption">Eventos</span>
-          <h2>
-            O que fica é<br />
-            <em>o que se vive.</em>
-          </h2>
-          <h3 className="event-name">Gustavo &amp; Rafa</h3>
-          <p>
-            O encontro no altar, o abraço, a celebração. Dois registros de uma
-            mesma história, com toda a emoção de um dia que pertence a eles.
-          </p>
+          <h2>{site.events.title}</h2>
+          <h3 className="event-name">{site.events.name}</h3>
+          <p>{site.events.description}</p>
           <PlanLink className="text-link">
             Quero conversar sobre meu evento
           </PlanLink>
@@ -156,7 +156,7 @@ export default function Home() {
               <figure className="wedding-image">
                 <Photo photo="car" sizes="(max-width:767px) 90vw, 40vw" />
                 <figcaption>
-                  Gustavo &amp; Rafa · Fotografia: @fotosrapha_
+                  {site.events.name} · Fotografia: {site.events.credit}
                 </figcaption>
               </figure>
             }
@@ -219,14 +219,8 @@ export default function Home() {
         <section id="como-funciona" tabIndex={-1} className="process section">
           <div className="container">
             <div className="section-intro">
-              <h2>
-                O primeiro passo
-                <br />é uma boa conversa.
-              </h2>
-              <p>
-                Escutar, entender e organizar.
-                <br />É assim que começamos.
-              </p>
+              <h2>{site.process.title}</h2>
+              <p>{site.process.description}</p>
             </div>
             <ol className="process-steps">
               {site.steps.map((s, i) => (
@@ -246,16 +240,8 @@ export default function Home() {
         >
           <div className="container faq-layout">
             <div>
-              <h2>
-                Antes de
-                <br />
-                começarmos.
-              </h2>
-              <p>
-                Algumas respostas para
-                <br />
-                dar o próximo passo.
-              </p>
+              <h2>{site.questions.title}</h2>
+              <p>{site.questions.description}</p>
             </div>
             <div className="faq-list">
               {site.faq.map((f) => (

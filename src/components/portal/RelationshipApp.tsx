@@ -1,4 +1,5 @@
 "use client";
+import { site, photos } from "@/content/site";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { portalFetch, authRequest } from "@/lib/portal-client";
 import {
@@ -299,7 +300,7 @@ export function RelationshipApp() {
     return (
       <main className="portal-loading">
         <img
-          src="/brand/olimpus-logo-transparent.webp"
+          src={site.logo}
           width="100"
           height="100"
           alt="Olimpus Cerimonial"
@@ -347,7 +348,7 @@ export function RelationshipApp() {
       <aside className="portal-rail">
         <a href="/" className="portal-logo">
           <img
-            src="/brand/olimpus-logo-transparent.webp"
+            src={site.logo}
             width="84"
             height="84"
             alt="Olimpus Cerimonial — início"
@@ -762,12 +763,7 @@ function CompleteProfile({
   return (
     <main className="complete-profile">
       <a href="/">
-        <img
-          src="/brand/olimpus-logo-transparent.webp"
-          width="90"
-          height="90"
-          alt="Olimpus Cerimonial"
-        />
+        <img src={site.logo} width="90" height="90" alt="Olimpus Cerimonial" />
       </a>
       <h1>Só mais alguns detalhes.</h1>
       <p>

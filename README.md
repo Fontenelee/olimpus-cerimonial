@@ -1,6 +1,10 @@
-# Olimpus Cerimonial — site e atendimento local
+# Olimpus Cerimonial — site, painel e atendimento
 
-Versão 2.1. Site institucional em português e área de relacionamento com cadastro, login, uma conversa privada por lead/cliente e grupo interno da equipe. Next.js App Router, React, TypeScript, Better Auth e SQLite. O sistema completo precisa de servidor Node. A exportação estática separada publica somente o institucional.
+Versão 2.2. Site institucional em português, painel de conteúdo conectado ao GitHub e área de relacionamento com cadastro, login, uma conversa privada por lead/cliente e grupo interno da equipe. Next.js App Router, React, TypeScript, Better Auth e SQLite. O atendimento completo precisa de servidor Node. A exportação estática publica o institucional e o painel de conteúdo.
+
+## Administrar o site publicado
+
+Abra [o painel administrativo](https://fontenelee.github.io/olimpus-cerimonial/admin/) para editar contatos, textos, fotos, serviços, privacidade e páginas adicionais. Use sua chave restrita do GitHub, conforme [PAINEL_ADMINISTRATIVO.md](PAINEL_ADMINISTRATIVO.md). O conteúdo editável agora fica em `src/content/site-data.json`. O painel preserva rascunhos, verifica conflitos e acompanha a publicação. O portal de clientes/equipe permanece separado.
 
 ## Hospedar ou enviar ao GitHub
 

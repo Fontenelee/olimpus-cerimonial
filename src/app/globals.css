@@ -1876,3 +1876,5 @@ textarea {
     transition: none !important;
   }
 }
+
+.footer-contact-details{display:flex;flex-wrap:wrap;gap:20px;padding:16px 0;color:var(--muted-dark);font-size:14px}.footer-bottom nav{flex-wrap:wrap}.content-page{padding:140px 24px 80px;max-width:900px;margin:auto}.content-page h1{margin:24px 0}.content-page>p{margin:22px 0;white-space:pre-wrap;overflow-wrap:anywhere}.content-page>img{width:100%;max-height:640px;object-fit:contain;margin:28px 0}.content-page .content-description{font-size:19px;color:var(--muted)}

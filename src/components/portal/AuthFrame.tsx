@@ -1,4 +1,5 @@
 "use client";
+import { site, photos } from "@/content/site";
 import { useEffect, useRef } from "react";
 import { PortalIcon } from "./PortalIcons";
 
@@ -30,16 +31,13 @@ export function AuthFrame({
         <div className="auth-route-scene" aria-hidden="true">
           <img
             className="auth-scene-photo"
-            src="/images/casamento-gustavo-rafa-02-1200.webp"
+            src={
+              photos.car.src || "/images/casamento-gustavo-rafa-02-1200.webp"
+            }
             alt=""
           />
           <div className="auth-scene-copy">
-            <img
-              src="/brand/olimpus-logo-transparent.webp"
-              width="140"
-              height="140"
-              alt=""
-            />
+            <img src={site.logo} width="140" height="140" alt="" />
             <p>
               Mais perto
               <br />
@@ -47,7 +45,7 @@ export function AuthFrame({
             </p>
           </div>
           <span className="auth-scene-credit">
-            Gustavo &amp; Rafa · Fotografia: @fotosrapha_
+            {site.events.name} · Fotografia: {site.events.credit}
           </span>
         </div>
       )}

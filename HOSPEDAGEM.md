@@ -1,5 +1,9 @@
 # Hospedar o Olimpus
 
+Atualização 2.2, de 11 de dezembro de 2026: inclui painel administrativo on-line. Veja [PAINEL_ADMINISTRATIVO.md](PAINEL_ADMINISTRATIVO.md). Site: https://fontenelee.github.io/olimpus-cerimonial/ · Painel: https://fontenelee.github.io/olimpus-cerimonial/admin/ · Repositório: https://github.com/Fontenelee/olimpus-cerimonial.
+
+O painel edita conteúdo, fotos, contatos e páginas por conexão autorizada ao GitHub. Funciona no GitHub Pages; login/chat dos clientes continuam dependendo de Node. Os ZIPs entregues são cópias desta versão. Depois de editar pelo painel, obtenha a versão atualizada no repositório antes de gerar novas cópias para outra hospedagem.
+
 ## Escolha do pacote
 
 | Pacote | Destino | Login e chat |
@@ -83,7 +87,7 @@ Para publicar no **GitHub Pages**:
 3. Em **Actions**, abra “Publicar site institucional no GitHub Pages” e execute **Run workflow** na `main`, ou faça um novo push.
 4. O endereço aparece no resultado do deploy e em Settings → Pages.
 
-O workflow detecta automaticamente o caminho do repositório, compila o institucional, inclui `.nojekyll` e publica apenas `dist-pages`. Não publica servidor, banco ou APIs. Funciona para repositório de projeto, `<usuario>.github.io` e domínio personalizado configurado no Pages. Nenhum repositório foi criado ou publicado por esta exportação.
+O workflow detecta automaticamente o caminho do repositório, valida o conteúdo, compila o institucional e o painel, inclui `.nojekyll` e publica apenas `dist-pages`. Não publica servidor, banco ou APIs privadas. O projeto já está publicado em `Fontenelee/olimpus-cerimonial`. As instruções de criação de repositório acima são para uma nova instalação; para este site, use o repositório existente. A exportação suporta caminhos de projeto e domínio configurado no Pages; ao mudar repositório ou domínio, atualize também as constantes do painel em `src/lib/cms-github.ts`.
 
 Para hospedar o **sistema completo a partir do GitHub**, conecte esse repositório a um provedor Node com disco persistente, use os comandos da seção Node e configure os segredos no provedor. Pages, por si só, não executa login/chat. [Documentação do Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages).
 
@@ -99,6 +103,8 @@ npm run build:pages
 ```
 
 O resultado fica em `dist-pages`. Configure `PAGES_BASE_PATH=/nome-da-subpasta` no ambiente antes do comando para gerar caminhos compatíveis; deixe vazio para a raiz. `PAGES_SITE_URL` define o endereço público nos metadados. No GitHub Actions esses valores são automáticos. A geração usa uma cópia temporária em `work/` e não remove nem altera a API do projeto completo.
+
+O painel incluído no FTP continua conectado ao repositório Olimpus e publica no GitHub Pages. Ele não tem credenciais de FTP e não atualiza automaticamente outra hospedagem. Para FTP, recompile e envie os arquivos após alterar o conteúdo. Para Node, configure recompilação automática no provedor ou execute build/reinício a partir do código atualizado. A autenticação administrativa do painel é do GitHub e não usa as contas de clientes do portal.
 
 ## Antes de receber clientes reais
 
