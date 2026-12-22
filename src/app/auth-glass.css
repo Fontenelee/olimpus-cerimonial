@@ -38,7 +38,20 @@ html:has(.auth-dialog[open]) {
 }
 .auth-dialog .auth-main {
   display: block;
+  min-height: 0;
   padding: 12px 40px 24px;
+}
+.auth-dialog .auth-card > a.portal-button.primary {
+  display: flex;
+  justify-content: center;
+  margin: 24px auto 0;
+  width: 100%;
+  text-decoration: none;
+}
+.auth-dialog .auth-card > a.auth-switch {
+  display: block;
+  margin-top: 16px;
+  text-align: center;
 }
 .auth-mark {
   display: block;
