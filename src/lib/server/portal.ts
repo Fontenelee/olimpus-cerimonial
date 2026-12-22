@@ -89,7 +89,7 @@ export function accessConversation(v: Viewer, id: string) {
   return c;
 }
 export function visibleConversation(c: Conversation, v: Viewer) {
-  const { internalNotes, ...publicFields } = c;
+  const { internalNotes, stage, ...publicFields } = c;
   return staff(v) ? c : publicFields;
 }
 export function originGuard(request: Request) {
@@ -103,9 +103,28 @@ export function originGuard(request: Request) {
   if (!request.headers.get("content-type")?.includes("application/json"))
     throw new PortalError(415, "Envie os dados no formato esperado.");
 }
-export async function body<T>(request: Request, schema: z.ZodType<T>) {
-  const raw = await request.text();
-  if (raw.length > 20000) throw new PortalError(413, "Conteúdo muito grande.");
+export async function body<T>(
+  request: Request,
+  schema: z.ZodType<T>,
+  maxChars = 20000,
+) {
+  const reader = request.body?.getReader();
+  if (!reader) throw new PortalError(400, "Preencha os dados.");
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > Math.max(80000, maxChars + 12000)) {
+      await reader.cancel();
+      throw new PortalError(413, "Conteúdo muito grande.");
+    }
+    chunks.push(value);
+  }
+  const raw = Buffer.concat(chunks).toString("utf8");
+  if (raw.length > maxChars)
+    throw new PortalError(413, "Conteúdo muito grande.");
   let input: unknown;
   try {
     input = JSON.parse(raw);

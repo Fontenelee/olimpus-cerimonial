@@ -610,8 +610,12 @@ body:has(.relationship-app) {
   min-width: 0;
   min-height: 0;
 }
+.ac-chat-link a {color:inherit}
 .ac-chat-link {
-  display: block;
+  display: flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap: 4px 16px;
   flex: none;
   background: #eae7e1;
   color: #202023;

@@ -4,7 +4,7 @@ Versão 2.4 de 22 de dezembro de 2026
 
 ## Experimentar no GitHub
 
-Abra a [biblioteca de demonstração](https://fontenelee.github.io/olimpus-cerimonial/cursos-demonstracao/) ou o [painel de cursos de demonstração](https://fontenelee.github.io/olimpus-cerimonial/cursos-demonstracao/?admin=1). Alterne entre a administração e a aluna na mesma aba. A conta e os preços são fictícios. Ao atualizar a página, você volta ao exemplo inicial. As simulações não criam cobranças nem enviam mensagens. Use apenas materiais de teste.
+Abra a [biblioteca de demonstração](https://fontenelee.github.io/olimpus-cerimonial/cursos-demonstracao/) ou o [painel de cursos de demonstração](https://fontenelee.github.io/olimpus-cerimonial/cursos-demonstracao/?admin=1). A biblioteca do cliente não oferece acesso à administração. Para testar a gestão, use o endereço direto do painel de demonstração. A conta e os preços são fictícios. Ao atualizar a página, você volta ao exemplo inicial. As simulações não criam cobranças nem enviam mensagens. Use apenas materiais de teste.
 
 ## Usar as setas e testar o curso
 

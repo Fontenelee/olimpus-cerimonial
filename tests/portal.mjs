@@ -94,7 +94,7 @@ async function signUp(ctx, data) {
 // Isolated fixture only: separate auth behavior tests from signup burst limits.
 function resetFixtureSignupLimit() {
   const db = new DatabaseSync(resolve(dataDir, "olimpus.sqlite"));
-  db.prepare('DELETE FROM rateLimit WHERE key LIKE ?').run('%sign-up/email%');
+  db.prepare("DELETE FROM rateLimit WHERE key LIKE ?").run("%sign-up/email%");
   db.close();
 }
 try {
@@ -184,7 +184,10 @@ try {
       });
       assert.equal(response.status, 200);
       assert.equal(response.body.user.role, "client");
-      assert.equal((await json(anon, "/api/portal")).body.viewer.role, "client");
+      assert.equal(
+        (await json(anon, "/api/portal")).body.viewer.role,
+        "client",
+      );
     },
   );
   const leadState = (await json(lead, "/api/portal")).body;
@@ -366,7 +369,7 @@ try {
         200,
       );
       const detail = (await json(lead, `/api/portal/conversations/${id}`)).body;
-      assert.equal(detail.conversation.stage, "proposta");
+      assert.equal(detail.conversation.stage, undefined);
       assert.equal(detail.conversation.internalNotes, undefined);
       assert.equal(
         (
@@ -500,6 +503,127 @@ try {
       });
     },
   );
+  await check(
+    "Meu perfil salva fotos e nomes privados e mantém os dados do evento",
+    async () => {
+      const path = "/api/portal/couple";
+      assert.equal((await json(guestContext.request, base + path)).status, 401);
+      assert.equal((await json(admin, path)).status, 403);
+      const before = (await json(lead, path)).body;
+      assert.equal(before.event.city, "Brasília, DF");
+      const form = { ...before, originalEvent: before.event };
+      assert.equal((await json(other, path, "PUT", form)).status, 403);
+      assert.equal(
+        (
+          await json(lead, path, "PUT", {
+            ...form,
+            userId: otherState.viewer.id,
+          })
+        ).status,
+        400,
+      );
+      assert.equal(
+        (
+          await json(lead, path, "PUT", {
+            ...form,
+            portrait: "data:image/webp;base64,dGVzdA==",
+          })
+        ).status,
+        400,
+      );
+      await clientPage.goto(base + "/");
+      assert.equal(await clientPage.locator('a[href*="/admin"]').count(), 0);
+      await clientPage
+        .getByRole("link", { name: "Meu perfil", exact: true })
+        .click();
+      await clientPage.waitForURL(/\/area\/perfil\/?$/);
+      await clientPage.getByLabel("Seu nome", { exact: true }).fill("Mari");
+      await clientPage.getByLabel("Nome do cônjuge").fill("Alex");
+      await clientPage
+        .getByLabel("Nossa história")
+        .fill("Nossa história privada.");
+      await clientPage.getByLabel("Previsão de convidados").fill("152");
+      await clientPage
+        .locator("input#portrait")
+        .setInputFiles("public/images/column-static.webp");
+      await clientPage
+        .getByRole("button", { name: "Remover foto do titular" })
+        .waitFor();
+      await clientPage
+        .locator("input#partnerPortrait")
+        .setInputFiles("public/images/column-static.webp");
+      await clientPage
+        .getByRole("button", { name: "Remover foto do cônjuge" })
+        .waitFor();
+      await clientPage.getByRole("button", { name: "Salvar perfil" }).click();
+      await clientPage.getByText("Perfil salvo.", { exact: true }).waitFor();
+      await clientPage.reload();
+      await clientPage.locator(".cp-photo img").first().waitFor();
+      assert.equal(await clientPage.locator(".cp-photo img").count(), 2);
+      assert.equal(
+        await clientPage.getByLabel("Nome do cônjuge").inputValue(),
+        "Alex",
+      );
+      const saved = (await json(lead, path)).body;
+      assert.equal(saved.displayName, "Mari");
+      assert.ok(saved.portrait.startsWith("data:image/webp;base64,"));
+      assert.equal((await json(lead, path, "PUT", form)).status, 409);
+      const otherUser = (await json(other, path + "?id=" + leadState.viewer.id))
+        .body;
+      assert.equal(otherUser.partnerName, "");
+      assert.equal(otherUser.portrait, null);
+      const details = (await json(admin, "/api/portal/conversations/" + id))
+        .body.conversation;
+      assert.equal(details.guests, "152");
+      assert.equal(details.internalNotes.startsWith("Nota interna"), true);
+      assert.equal(details.partnerName, undefined);
+      assert.equal(
+        (await json(lead, "/api/portal")).body.conversations[0].stage,
+        undefined,
+      );
+      await clientPage
+        .getByRole("button", { name: "Remover foto do cônjuge" })
+        .click();
+      await clientPage.getByRole("button", { name: "Salvar perfil" }).click();
+      await clientPage.getByText("Perfil salvo.", { exact: true }).waitFor();
+      assert.equal((await json(lead, path)).body.partnerPortrait, null);
+      const audit = await new AxeBuilder({ page: clientPage })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+        .analyze();
+      assert.deepEqual(
+        audit.violations.map((item) => item.id),
+        [],
+      );
+    },
+  );
+  await check(
+    "Clientes não visualizam ferramentas de administração nem por endereço direto",
+    async () => {
+      await clientPage.goto(base + "/admin/");
+      await clientPage.getByRole("heading", { name: "Meu perfil" }).waitFor();
+      assert.equal(await clientPage.locator(".cms-shell").count(), 0);
+      for (const url of [
+        "/cursos-demonstracao/?admin=1",
+        "/area/cursos/?cliente=1&admin=1",
+      ]) {
+        await clientPage.goto(base + url);
+        await clientPage
+          .getByText("Biblioteca Olimpus", { exact: true })
+          .first()
+          .waitFor();
+        assert.equal(
+          await clientPage
+            .getByText(
+              /Administrar site|Testar administração|Gerenciar equipe|Criar curso|Liberar acesso/,
+            )
+            .count(),
+          0,
+        );
+      }
+      await adminPage.goto(base + "/admin/");
+      await adminPage.locator(".cms-shell").waitFor();
+    },
+  );
   await clientPage.goto(base + "/area/");
   await clientPage.getByLabel("Sua mensagem", { exact: true }).waitFor();
   await adminPage.goto(base + "/area/");
@@ -551,8 +675,18 @@ try {
     await adminPage.getByLabel("Sua mensagem", { exact: true }).fill("");
   });
   for (const width of [360, 390, 768, 1440]) {
-    await adminPage.locator(".message-feed").getByText("Claro! Vamos entender juntos o que faz sentido para vocês.", {exact:true}).waitFor();
-    await clientPage.locator(".message-feed").getByText("Claro! Vamos entender juntos o que faz sentido para vocês.", {exact:true}).waitFor();
+    await adminPage
+      .locator(".message-feed")
+      .getByText("Claro! Vamos entender juntos o que faz sentido para vocês.", {
+        exact: true,
+      })
+      .waitFor();
+    await clientPage
+      .locator(".message-feed")
+      .getByText("Claro! Vamos entender juntos o que faz sentido para vocês.", {
+        exact: true,
+      })
+      .waitFor();
     await adminPage.setViewportSize({ width, height: width < 768 ? 844 : 980 });
     await adminPage.evaluate(() => document.fonts.ready);
     await adminPage.screenshot({
@@ -744,15 +878,17 @@ try {
       await guest
         .getByRole("button", { name: "Criar minha conta", exact: true })
         .click();
-      await guest.waitForURL(/\/area\/?$/);
+      await guest.waitForURL(/\/area\/perfil\/?$/);
+      await guest.getByLabel("Nome do cônjuge").fill("Ariel");
+      await guest.getByRole("button", { name: "Salvar perfil" }).click();
+      await guest.getByText("Perfil salvo.", { exact: true }).waitFor();
+      await guest.getByRole("link", { name: "Conversas" }).click();
       await guest.getByLabel("Sua mensagem", { exact: true }).waitFor();
       await guest.getByRole("button", { name: "Sair da conta" }).click();
       await guest.waitForURL(/\/entrar\/?$/);
       await guest.locator('input[name="login"]').fill(fresh.phone);
       await guest.locator('input[name="password"]').fill("senha-incorreta-123");
-      await guest
-        .getByRole("button", { name: "Entrar na minha área", exact: true })
-        .click();
+      await guest.getByRole("button", { name: "Entrar", exact: true }).click();
       await guest.getByRole("alert").waitFor();
       assert.match(guest.url(), /\/entrar/);
       assert.equal(
@@ -760,10 +896,14 @@ try {
         fresh.phone,
       );
       await guest.locator('input[name="password"]').fill(password);
-      await guest
-        .getByRole("button", { name: "Entrar na minha área", exact: true })
-        .click();
-      await guest.waitForURL(/\/area\/?$/);
+      await guest.getByRole("button", { name: "Entrar", exact: true }).click();
+      await guest.waitForURL(/\/area\/perfil\/?$/);
+      await guest.getByLabel("Nome do cônjuge").waitFor();
+      assert.equal(
+        await guest.getByLabel("Nome do cônjuge").inputValue(),
+        "Ariel",
+      );
+      await guest.getByRole("link", { name: "Conversas" }).click();
       await guest.getByLabel("Sua mensagem", { exact: true }).waitFor();
     },
   );

@@ -3,6 +3,8 @@ const port = Number(process.env.PREVIEW_PORT || 3003);
 const pages = new Set([
   "/",
   "/privacidade",
+  "/perfil-demonstracao",
+  "/cursos-demonstracao",
   "/entrar",
   "/cadastro",
   "/recuperar-acesso",

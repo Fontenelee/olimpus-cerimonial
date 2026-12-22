@@ -1,5 +1,13 @@
 # Configuração do login e atendimento
 
+## Meu perfil
+
+Em **Meu perfil**, o cliente entra ou cria sua conta. Após completar o cadastro, pode preencher os nomes de exibição, uma foto para cada pessoa e a história do casal. Os dados do cônjuge são opcionais. Use apenas imagens autorizadas em JPG, PNG ou WebP de até 10 MB cada. Clique no círculo para trocar a imagem ou em **Remover foto** para retirá-la. Finalize em **Salvar perfil**.
+
+Os nomes de exibição, as fotos e a história ficam no perfil da própria conta. O nome do cadastro continua o mesmo. Tipo de evento, data, cidade e previsão de convidados também aparecem em **Sobre o evento** na conversa com a equipe. Conversas, cursos e pagamentos ficam acessíveis a partir do perfil.
+
+A equipe entra pelo mesmo menu e segue para o atendimento. Apenas administradores acessam o editor local do site, a gestão de cursos e o gerenciamento da equipe. Em **Meu perfil** no GitHub Pages, a prévia usa dados fictícios e não salva alterações ao sair da página.
+
 ## Ativar o Google no computador
 
 O site do GitHub Pages abre uma demonstração. O login e o cadastro pelo Google funcionam no projeto completo com o servidor e credenciais próprias da Olimpus. A chave do GitHub edita o conteúdo do site e não participa do login dos clientes.
@@ -14,7 +22,7 @@ O site do GitHub Pages abre uma demonstração. O login e o cadastro pelo Google
 
 Instale o pacote completo em um servidor HTTPS com dados persistentes, conforme o guia de hospedagem. Crie um cliente Web de produção no Google Cloud e autorize a origem do portal seguida de `/api/auth/callback/google`. Configure `BETTER_AUTH_URL` com a origem e defina `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` nas variáveis privadas da hospedagem. Reinicie o serviço e valide o acesso antes da divulgação.
 
-Se o site público continuar no GitHub Pages, coloque somente a origem HTTPS pública do portal no arquivo `src/content/portal.json`, no campo `origin`, sem barra final. Depois da publicação, o botão **Minha área** oferecerá acesso ao portal hospedado. O arquivo vazio mantém a demonstração. Nunca coloque uma chave nesse arquivo.
+Se o site público continuar no GitHub Pages, coloque somente a origem HTTPS pública do portal no arquivo `src/content/portal.json`, no campo `origin`, sem barra final. Depois da publicação, o botão **Meu perfil** oferecerá acesso ao portal hospedado. O arquivo vazio mantém a demonstração. Nunca coloque uma chave nesse arquivo.
 
 O teste local automatizado usa credenciais fictícias. Ele verifica o início do login e do cadastro, o endereço para onde o Google devolve o usuário, o cancelamento e a conclusão de um perfil incompleto. A autorização de uma conta real precisa ser validada com as credenciais do projeto.
 

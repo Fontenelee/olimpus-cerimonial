@@ -3,6 +3,7 @@ export function PortalIcon({
   size = 20,
 }: {
   name:
+    | "profile"
     | "chat"
     | "team"
     | "send"
@@ -17,6 +18,7 @@ export function PortalIcon({
   size?: number;
 }) {
   const paths = {
+    profile: "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-1a8 6 0 0 1 16 0v1",
     chat: "M21 11a9 9 0 0 1-9 9H4l-2 2V11a9 9 0 0 1 19 0ZM7 10h10M7 14h6",
     team: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-3.87",
     send: "m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13",

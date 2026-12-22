@@ -75,7 +75,6 @@ export function Footer() {
                     {p.title}
                   </a>
                 ))}
-              <a href="/admin/">Administrar site</a>
             </nav>
             <span>Feito para celebrar.</span>
           </div>

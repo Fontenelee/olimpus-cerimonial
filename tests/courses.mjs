@@ -319,13 +319,11 @@ try {
     .filter({ hasText: course.title })
     .getByRole("button", { name: /Arquivos do curso/ })
     .click();
-  await owner
-    .locator(".pdf-shelf input[type=file]")
-    .setInputFiles({
-      name: "Segundo.pdf",
-      mimeType: "application/pdf",
-      buffer: pdfBytes,
-    });
+  await owner.locator(".pdf-shelf input[type=file]").setInputFiles({
+    name: "Segundo.pdf",
+    mimeType: "application/pdf",
+    buffer: pdfBytes,
+  });
   await owner.getByLabel("Título do arquivo 2").fill("Material complementar");
   await owner
     .getByRole("button", { name: "Mover para cima Material complementar" })
@@ -414,7 +412,14 @@ try {
   await shot("payments");
   await page.getByLabel("Buscar curso ou pedido").fill("ausente");
   await page.getByText(/Nenhum resultado/).waitFor();
-  await btn("Testar administração");
+  assert.equal(
+    await page.getByRole("button", { name: "Testar administração" }).count(),
+    0,
+  );
+  await context.clearCookies();
+  await context.addCookies((await admin.storageState()).cookies);
+  await page.goto(dest + "?admin=1");
+  await page.getByRole("button", { name: "Criar curso" }).waitFor();
   await shot("admin");
   await btn("Criar curso");
   await page.getByLabel("Nome do curso").fill("Curso de teste");
@@ -451,12 +456,16 @@ try {
   for (const tab of [
     "Catálogo",
     "Pagamentos",
-    "Testar administração",
+    "abrir painel",
     "Ofertas",
     "Liberar acesso",
     "Cursos",
     "Criar curso",
   ]) {
+    if (tab === "abrir painel") {
+      await page.goto(dest + "?admin=1");
+      continue;
+    }
     await btn(tab);
     assert.equal(
       await page.evaluate(

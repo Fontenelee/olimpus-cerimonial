@@ -21,6 +21,14 @@ export default function Privacy() {
           <p key={i}>{block.text}</p>
         ),
       )}
+      <h2>Perfil do casal</h2>
+      <p>
+        O segundo nome, as fotos e a história do casal são opcionais e ficam
+        disponíveis apenas na sua conta. Use fotos com autorização das pessoas
+        retratadas. Você pode substituir ou remover as imagens no perfil. Os
+        dados do evento também aparecem na conversa privada com a equipe da
+        Olimpus.
+      </p>
       <a href={site.links.whatsapp} target="_blank" rel="noopener noreferrer">
         WhatsApp oficial da Olimpus
       </a>

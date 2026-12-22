@@ -2,7 +2,12 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 const AuthPanel = dynamic(() => import("./AuthPanel").then((m) => m.AuthPanel));
-type Options = { google: boolean; mail: boolean; local: boolean; preview?: boolean };
+type Options = {
+  google: boolean;
+  mail: boolean;
+  local: boolean;
+  preview?: boolean;
+};
 type Mode = "login" | "register" | "recover";
 export function AuthPopup() {
   const [popup, setPopup] = useState<(Options & { mode: Mode }) | null>(null);
@@ -46,6 +51,13 @@ export function AuthPopup() {
           cache: "no-store",
         });
         if (!response.ok) throw new Error("Configuração indisponível");
+        if (
+          mode === "login" &&
+          response.headers.get("x-olimpus-account") === "active"
+        ) {
+          location.assign("/area/perfil/");
+          return;
+        }
         setPopup({ ...(await response.json()), mode });
       } catch {
         location.assign(anchor.href);

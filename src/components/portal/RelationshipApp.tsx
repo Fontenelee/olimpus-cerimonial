@@ -332,6 +332,10 @@ export function RelationshipApp() {
         onComplete={() => {
           if (new URLSearchParams(location.search).get("destino") === "cursos")
             location.replace("/area/cursos");
+          else if (
+            new URLSearchParams(location.search).get("destino") === "perfil"
+          )
+            location.replace("/area/perfil/");
           else void loadList();
         }}
       />
@@ -380,6 +384,26 @@ export function RelationshipApp() {
           }}
         />
         <nav aria-label="Sua área">
+          {!isStaff && (
+            <button
+              aria-label="Meu perfil"
+              title="Meu perfil"
+              onClick={() => location.assign("/area/perfil/")}
+            >
+              <PortalIcon name="profile" />
+              <span>Meu perfil</span>
+            </button>
+          )}
+          {state.viewer.role === "admin" && (
+            <button
+              aria-label="Administrar site"
+              title="Administrar site"
+              onClick={() => location.assign("/admin/")}
+            >
+              <PortalIcon name="settings" />
+              <span>Administrar site</span>
+            </button>
+          )}
           <button
             className={!showTeam && selected?.kind !== "team" ? "active" : ""}
             onClick={() => {
@@ -436,7 +460,7 @@ export function RelationshipApp() {
           <div className="person-avatar">{initials(state.viewer.name)}</div>
           <span>
             {state.viewer.name.split(" ")[0]}
-            <small>{isStaff ? "Equipe Olimpus" : "Minha área"}</small>
+            <small>{isStaff ? "Equipe Olimpus" : "Cliente"}</small>
           </span>
           <button
             aria-label="Sair da conta"
@@ -521,9 +545,11 @@ export function RelationshipApp() {
                         {c.lastMessage || "A conversa começa com uma mensagem."}
                       </p>
                       <div>
-                        <span className={`stage-badge stage-${c.stage}`}>
-                          {stageLabels[c.stage]}
-                        </span>
+                        {isStaff && (
+                          <span className={`stage-badge stage-${c.stage}`}>
+                            {stageLabels[c.stage]}
+                          </span>
+                        )}
                         {c.unread > 0 && (
                           <b
                             className="unread-count"
@@ -547,7 +573,9 @@ export function RelationshipApp() {
                   <p>
                     {search || filter !== "todos"
                       ? "Experimente outro nome ou filtro."
-                      : "Quando um interessado criar sua conta, a conversa dele aparecerá aqui."}
+                      : isStaff
+                        ? "Quando um interessado criar sua conta, a conversa dele aparecerá aqui."
+                        : "Sua conversa com a Olimpus aparecerá aqui."}
                   </p>
                 </div>
               )}
@@ -621,19 +649,21 @@ export function RelationshipApp() {
                 </header>
                 {state.viewer.role !== "staff" &&
                   selected?.kind === "client" && (
-                    <a
-                      className="ac-chat-link"
-                      href={
-                        isStaff
-                          ? "/area/cursos?cliente=" +
-                            encodeURIComponent(selected.ownerId || "")
-                          : "/area/cursos/"
-                      }
-                    >
-                      {isStaff
-                        ? "Liberar cursos para este cliente"
-                        : "Meus cursos e pagamentos"}
-                    </a>
+                    <div className="ac-chat-link">
+                      {!isStaff && <a href="/area/perfil/">Meu perfil</a>}
+                      <a
+                        href={
+                          isStaff
+                            ? "/area/cursos?cliente=" +
+                              encodeURIComponent(selected.ownerId || "")
+                            : "/area/cursos/"
+                        }
+                      >
+                        {isStaff
+                          ? "Liberar cursos para este cliente"
+                          : "Meus cursos e pagamentos"}
+                      </a>
+                    </div>
                   )}
                 {network && (
                   <p className="connection-status" role="status">
@@ -971,9 +1001,7 @@ function EventDetails({
               ))}
             </select>
           </label>
-        ) : (
-          <p className={`stage-badge stage-${stage}`}>{stageLabels[stage]}</p>
-        )}
+        ) : null}
         <label>
           Tipo de evento
           <select

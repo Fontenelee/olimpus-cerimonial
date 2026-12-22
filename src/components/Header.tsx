@@ -77,7 +77,7 @@ export function Header() {
             ))}
           </nav>
           <a className="account-entry" href="/entrar/">
-            Minha área
+            Meu perfil
           </a>
           <a className="header-cta" href="/#contato">
             Planejar meu evento
@@ -132,7 +132,7 @@ export function Header() {
               href="/entrar/"
               onClick={() => closeMenu()}
             >
-              Entrar na minha área
+              Meu perfil
               <Arrow diagonal />
             </a>
             <p>Seu próximo grande momento começa com uma conversa.</p>

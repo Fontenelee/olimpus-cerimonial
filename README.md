@@ -18,7 +18,7 @@ Siga [HOSPEDAGEM.md](HOSPEDAGEM.md) para hospedagem Node.js, Docker, GitHub Page
 
 Com a prévia em execução, abra **http://127.0.0.1:3000/configurar-equipe**. Cadastre seus próprios dados e senha e clique em **Configurar minha conta como administradora**. Essa configuração só funciona uma vez, na instalação local. Não existem senhas padrão nem contas de demonstração na instalação entregue.
 
-O botão **Minha área**, no site, abre login em popup de vidro fosco sobre a página. Cadastro e recuperação alternam na mesma janela. O botão fechar, Escape e clique fora fecham o popup; o foco retorna ao acionador. As URLs diretas usam o mesmo visual.
+O botão **Meu perfil**, no site, abre login em popup de vidro fosco sobre a página. Cadastro e recuperação alternam na mesma janela. O botão fechar, Escape e clique fora fecham o popup; o foco retorna ao acionador. As URLs diretas usam o mesmo visual. Clientes com sessão ativa podem editar o perfil do casal em `/area/perfil/`. A equipe segue para o atendimento.
 
 Depois, entre em **http://127.0.0.1:3000/entrar**. Leads e clientes se cadastram em **http://127.0.0.1:3000/cadastro**. Cada conta recebe sua própria conversa com a Olimpus; tornar-se cliente preserva a mesma conversa. Clientes não acessam conversas de outras pessoas nem o grupo da equipe.
 

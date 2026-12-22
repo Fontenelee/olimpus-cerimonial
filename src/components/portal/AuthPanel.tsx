@@ -60,7 +60,7 @@ export function AuthPanel({
     const destination =
       new URLSearchParams(location.search).get("destino") === "cursos"
         ? "/area/cursos/"
-        : "/area/";
+        : "/area/perfil/";
     const value = (key: string) => String(fields.get(key) || "");
     setBusy(true);
     try {
@@ -144,8 +144,8 @@ export function AuthPanel({
         new URLSearchParams(location.search).get("destino") === "cursos";
       const data = await authRequest("sign-in/social", {
         provider: "google",
-        callbackURL: courses ? "/area/cursos" : "/area",
-        newUserCallbackURL: courses ? "/area?destino=cursos" : "/area",
+        callbackURL: courses ? "/area/cursos" : "/area/perfil/",
+        newUserCallbackURL: courses ? "/area?destino=cursos" : "/area/perfil/",
         errorCallbackURL: courses
           ? "/entrar?erro=google&destino=cursos"
           : "/entrar?erro=google",
@@ -184,8 +184,16 @@ export function AuthPanel({
                 <p className="auth-intro">
                   {portal
                     ? "Continue no portal privado da Olimpus para entrar ou criar sua conta."
-                    : "Nesta demonstração, você pode explorar os cursos sem cadastro. O login com Google e o cadastro de clientes ainda não estão ativos neste endereço."}
+                    : "Conheça o perfil do casal e os cursos com dados de exemplo. As alterações são temporárias."}
                 </p>
+                {!portal && (
+                  <a
+                    className="portal-button primary"
+                    href="/perfil-demonstracao/"
+                  >
+                    Experimentar meu perfil
+                  </a>
+                )}
                 {portal && (
                   <a
                     className="portal-button primary"
@@ -203,10 +211,7 @@ export function AuthPanel({
                     Abrir portal privado
                   </a>
                 )}
-                <a
-                  className={portal ? "auth-switch" : "portal-button primary"}
-                  href="/cursos-demonstracao/"
-                >
+                <a className="auth-switch" href="/cursos-demonstracao/">
                   Experimentar os cursos
                 </a>
               </>
@@ -428,7 +433,7 @@ export function AuthPanel({
                     {busy
                       ? "Aguarde…"
                       : mode === "login"
-                        ? "Entrar na minha área"
+                        ? "Entrar"
                         : registering
                           ? "Criar minha conta"
                           : mode === "recover"

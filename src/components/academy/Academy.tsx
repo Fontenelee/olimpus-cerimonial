@@ -153,7 +153,13 @@ function Mark({ kind = "next" }: { kind?: "next" | "link" | "done" }) {
 }
 const adminTabs = ["Cursos", "Ofertas", "Liberar acesso", "Pagamentos"];
 const studentTabs = ["Meus cursos", "Catálogo", "Pagamentos"];
-export function Academy({ demo = false }: { demo?: boolean }) {
+export function Academy({
+  demo = false,
+  previewAdmin = false,
+}: {
+  demo?: boolean;
+  previewAdmin?: boolean;
+}) {
   const [data, setData] = useState<AcademyData | null>(null),
     [tab, setTab] = useState(""),
     [busy, setBusy] = useState(false),
@@ -204,7 +210,7 @@ export function Academy({ demo = false }: { demo?: boolean }) {
     async function start() {
       try {
         const d = demo
-          ? { ...sample(), admin: params.has("admin") }
+          ? { ...sample(), admin: previewAdmin && params.get("admin") === "1" }
           : await portalFetch<AcademyData>(url);
         if (stopped) return;
         setData(d);
@@ -240,7 +246,7 @@ export function Academy({ demo = false }: { demo?: boolean }) {
       stopped = true;
       blobs.current.forEach((b) => URL.revokeObjectURL(b));
     };
-  }, [demo]);
+  }, [demo, previewAdmin]);
   useEffect(() => {
     if (!dirty || demo) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -604,10 +610,7 @@ export function Academy({ demo = false }: { demo?: boolean }) {
   function restore(point: string) {
     const [wasAdmin, section, id, at, edited, offered, purchase, status, read] =
       JSON.parse(point);
-    if (wasAdmin !== admin) {
-      if (!demo) return;
-      setData((d) => d && { ...d, admin: wasAdmin });
-    }
+    if (wasAdmin !== admin) return;
     if (!(wasAdmin ? adminTabs : studentTabs).includes(section)) return;
     navigate(section, true);
     setFilter(status);
@@ -713,8 +716,8 @@ export function Academy({ demo = false }: { demo?: boolean }) {
         <strong>
           {admin ? "Administração de cursos" : "Biblioteca Olimpus"}
         </strong>
-        <a href={demo ? sitePath("/") : "/area/"}>
-          {demo ? "Voltar ao site" : "Conversas"}
+        <a href={demo ? sitePath("/") : admin ? "/area/" : "/area/perfil/"}>
+          {demo ? "Voltar ao site" : admin ? "Conversas" : "Meu perfil"}
         </a>
       </header>
       {demo && (
@@ -727,15 +730,16 @@ export function Academy({ demo = false }: { demo?: boolean }) {
             <strong>Demonstração</strong> · Dados fictícios, sem cobrança.
             Recarregar reinicia o teste.
           </span>
-          <button
-            disabled={busy}
-            onClick={() => {
-              if (navigate(admin ? "Meus cursos" : "Cursos"))
-                setData({ ...data, admin: !admin });
-            }}
-          >
-            {admin ? "Ver como aluna" : "Testar administração"}
-          </button>
+          {admin && (
+            <button
+              disabled={busy}
+              onClick={() => {
+                if (navigate("Meus cursos")) setData({ ...data, admin: false });
+              }}
+            >
+              Ver como aluna
+            </button>
+          )}
         </div>
       )}
       <main className={"ac-main" + (reading ? " ac-reading" : "")}>

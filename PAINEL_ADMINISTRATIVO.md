@@ -14,7 +14,7 @@ Use **Testar cursos** no GitHub para conhecer o [painel de demonstração](https
 
 **Projeto:** https://github.com/Fontenelee/olimpus-cerimonial
 
-O link **Administrar site**, no rodapé, também abre o painel. A página de conexão pode ser aberta por qualquer pessoa, mas somente uma conta com permissão de edição no seu repositório consegue salvar. Não existe uma senha padrão.
+Guarde o endereço do painel nos favoritos. O site público e o perfil do cliente não exibem atalhos administrativos. No GitHub Pages, a tela de conexão pode ser aberta pelo endereço direto e a edição exige permissão do GitHub. Na instalação completa, entre em **Meu perfil** com a conta administradora e abra **Administrar site** no menu da equipe. O servidor verifica a função da conta antes de abrir o painel.
 
 ## Primeiro acesso
 

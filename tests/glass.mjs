@@ -47,8 +47,8 @@ try {
   await page.goto(base);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: dir + "/site-desktop.png" });
-  await check("Minha área abre popup sobre o site sem navegar", async () => {
-    await page.getByRole("link", { name: "Minha área", exact: true }).click();
+  await check("Meu perfil abre popup sobre o site sem navegar", async () => {
+    await page.getByRole("link", { name: "Meu perfil", exact: true }).click();
     await page.locator(".auth-dialog[open]").waitFor();
     assert.equal(new URL(page.url()).pathname, "/");
     assert.equal(
@@ -77,13 +77,13 @@ try {
       await page.locator(".auth-dialog").waitFor({ state: "detached" });
       assert.equal(
         await page
-          .getByRole("link", { name: "Minha área", exact: true })
+          .getByRole("link", { name: "Meu perfil", exact: true })
           .evaluate((el) => el === document.activeElement),
         true,
       );
     },
   );
-  await page.getByRole("link", { name: "Minha área", exact: true }).click();
+  await page.getByRole("link", { name: "Meu perfil", exact: true }).click();
   await page.locator(".auth-dialog[open]").waitFor();
   await check("Cadastro e recuperação permanecem no mesmo popup", async () => {
     await page
@@ -111,7 +111,7 @@ try {
     await page.getByRole("button", { name: "Fechar login" }).click();
   });
   await check("Clique fora fecha sem deslocar a página", async () => {
-    await page.getByRole("link", { name: "Minha área", exact: true }).click();
+    await page.getByRole("link", { name: "Meu perfil", exact: true }).click();
     await page.locator(".auth-dialog[open]").waitFor();
     await page.mouse.click(10, 300);
     await page.locator(".auth-dialog").waitFor({ state: "detached" });
@@ -122,7 +122,7 @@ try {
     async () => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.getByRole("button", { name: "Abrir menu" }).click();
-      await page.getByRole("link", { name: "Entrar na minha área" }).click();
+      await page.getByRole("link", { name: "Meu perfil" }).click();
       await page.locator(".auth-dialog[open]").waitFor();
       assert.equal(
         await page.locator("#mobile-menu").evaluate((el) => el.open),
@@ -154,6 +154,11 @@ try {
       );
       await page.keyboard.press("Escape");
       await page.locator(".auth-dialog").waitFor({ state: "detached" });
+      await page.waitForFunction(
+        () => document.activeElement?.matches(".menu-toggle"),
+        undefined,
+        { timeout: 2000 },
+      );
       assert.equal(
         await page
           .getByRole("button", { name: "Abrir menu" })

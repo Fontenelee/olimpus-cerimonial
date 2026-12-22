@@ -33,10 +33,15 @@ try{
    if(prefix)assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),'https://fontenelee.github.io/olimpus-cerimonial/');
   });
   await check(`Popup sem chamadas de backend em ${prefix||'raiz'}`,async()=>{
-   await page.getByRole('link',{name:'Minha área',exact:true}).click();await page.locator('.auth-dialog[open]').waitFor();
+   await page.getByRole('link',{name:'Meu perfil',exact:true}).click();await page.locator('.auth-dialog[open]').waitFor();
    assert.equal(await page.locator('.auth-dialog input').count(),0);
    assert.equal(await page.getByRole('link',{name:'Experimentar os cursos'}).evaluate(el=>el.href),base+'/cursos-demonstracao/');
-   await page.keyboard.press('Escape');
+   assert.equal(await page.locator('a[href*="/admin"]').count(),0);
+   await page.getByRole('link',{name:'Experimentar meu perfil'}).click();
+   await page.getByLabel('Nome do cônjuge').fill("Teste");
+   await page.getByRole('button',{name:'Atualizar prévia'}).click();
+   await page.getByText(/Prévia atualizada/).waitFor();
+   assert.equal(await page.locator('a[href*="/admin"]').count(),0);
    assert.deepEqual(apiRequests,[]);
   });
   await check(`URLs diretas e menu mobile em ${prefix||'raiz'}`,async()=>{
@@ -44,7 +49,7 @@ try{
    await page.goto(base+'/entrar/');await page.locator('.auth-dialog[open]').waitFor();
    assert.equal(await page.locator('.auth-dialog input').count(),0);
    await page.goto(base+'/');await page.setViewportSize({width:390,height:844});
-   await page.getByRole('button',{name:'Abrir menu'}).click();await page.getByRole('link',{name:'Entrar na minha área'}).click();
+   await page.getByRole('button',{name:'Abrir menu'}).click();await page.getByRole('link',{name:'Meu perfil'}).click();
    await page.locator('.auth-dialog[open]').waitFor();
    assert.equal(await page.locator('.auth-dialog').evaluate(el=>el.scrollWidth<=el.clientWidth),true);
    assert.deepEqual(apiRequests,[]);
@@ -58,7 +63,8 @@ try{
    await page.getByText('Os primeiros passos').first().waitFor();
    assert.ok(await page.locator('.ac-top img').evaluate(el=>el.naturalWidth>0));
    assert.equal(await page.getByRole('link',{name:'Voltar ao site'}).evaluate(el=>el.href),base+'/');
-   await page.getByRole('button',{name:'Testar administração'}).click();
+   assert.equal(await page.getByRole('button',{name:'Testar administração'}).count(),0);
+   await page.goto(demo+'?admin=1');
    await page.getByRole('button',{name:'Criar curso'}).click();
    await page.getByLabel('Nome do curso').waitFor();
    await page.goto(base+'/admin/');

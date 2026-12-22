@@ -28,6 +28,12 @@ for(const page of content.pages.filter(p=>p.published)){
 for(const [route,mode] of [['entrar','login'],['cadastro','register'],['recuperar-acesso','recover']]){
  await writeFile(join(stage,'src/app/(portal)',route,'page.tsx'),`import { AuthPanel } from '@/components/portal/AuthPanel';\nexport default function Page(){return <AuthPanel mode="${mode}" google={false} mail={false} local={false} preview/>;}\n`);
 }
+// Static builds have no account sessions. The isolated editor uses GitHub permissions.
+for (const route of ['admin','cursos-demonstracao']){
+ const file=join(stage,'src/app',route,'page.tsx');
+ const page=(await readFile(file,'utf8')).replace(/^import .* from "@\/lib\/server\/account";\r?\n/m,'').replace(/^import .* from "next\/navigation";\r?\n/m,'');
+ await writeFile(file,page.slice(0,page.indexOf('export default'))+(route==='admin'?'export default function Admin(){return <SiteAdmin />;}':'export default function Demo(){return <Academy demo previewAdmin />;}'));
+}
 const popupPath=join(stage,'src/components/portal/AuthPopup.tsx');
 let popup=await readFile(popupPath,'utf8');
 const start=popup.indexOf('const response = await fetch(');
