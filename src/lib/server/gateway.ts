@@ -12,7 +12,11 @@ export function gatewayReady() {
     process.env.OLIMPUS_LOCAL_MODE === "false"
   );
 }
-export async function checkout(user: string, offer: Offer) {
+export async function checkout(
+  user: string,
+  offer: Offer,
+  method?: "PIX" | "CREDIT_CARD",
+) {
   if (!gatewayReady())
     throw new PortalError(
       503,
@@ -36,7 +40,7 @@ export async function checkout(user: string, offer: Offer) {
     );
   const id = randomUUID();
   db.prepare(
-    "INSERT INTO course_order(id,userId,offerId,title,amount,source,status,created,courseIds) VALUES(?,?,?,?,?,'online','pending',?,?)",
+    "INSERT INTO course_order(id,userId,offerId,title,amount,source,status,created,courseIds,method) VALUES(?,?,?,?,?,'online','pending',?,?,?)",
   ).run(
     id,
     user,
@@ -45,6 +49,7 @@ export async function checkout(user: string, offer: Offer) {
     offer.price,
     now,
     JSON.stringify(offer.courses),
+    method ?? null,
   );
   const back = origin() + "/area/cursos?pagamentos=1";
   const live = process.env.ASAAS_ENV === "production";
@@ -62,7 +67,7 @@ export async function checkout(user: string, offer: Offer) {
         redirect: "error",
         signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
-          billingTypes: ["PIX", "CREDIT_CARD"],
+          billingTypes: method ? [method] : ["PIX", "CREDIT_CARD"],
           chargeTypes: ["DETACHED"],
           minutesToExpire: 60,
           externalReference: id,

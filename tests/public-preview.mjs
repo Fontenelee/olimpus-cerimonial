@@ -20,12 +20,11 @@ try{
   assert.equal(await page.locator('img').evaluateAll(imgs=>imgs.filter(i=>i.getBoundingClientRect().top<innerHeight).every(i=>i.complete&&i.naturalWidth>0)),true);
   await page.getByRole('link',{name:'Minha área',exact:true}).click();
   await page.locator('.auth-dialog[open]').waitFor();
-  await page.getByText('Prévia pública para apresentação.',{exact:false}).waitFor();
-  assert.equal(await page.getByLabel('E-mail ou telefone',{exact:true}).isDisabled(),true);
-  assert.equal(await page.getByRole('button',{name:'Entrar na minha área',exact:true}).isDisabled(),true);
+  await page.getByText('Experimentar os cursos').waitFor();
+  assert.equal(await page.locator('.auth-dialog input').count(),0);
   await page.screenshot({path:'test-results/public-preview/popup.png'});
  });
- await check('URL direta também restringe cadastro',async()=>{await page.goto(base+'/cadastro');await page.locator('.auth-dialog[open]').waitFor();assert.equal(await page.getByLabel('Nome completo',{exact:true}).isDisabled(),true);});
+ await check('URL direta também restringe cadastro',async()=>{await page.goto(base+'/cadastro');await page.locator('.auth-dialog[open]').waitFor();assert.equal(await page.locator('.auth-dialog input').count(),0);});
  await check('Instalação local mantém login habilitado',async()=>{await page.goto('http://127.0.0.1:3000/entrar');await page.locator('.auth-dialog[open]').waitFor();assert.equal(await page.getByLabel('E-mail ou telefone',{exact:true}).isDisabled(),false);assert.equal(await page.getByRole('button',{name:'Entrar na minha área',exact:true}).isDisabled(),false);});
  await check('Sem erros de execução',()=>assert.deepEqual(report.errors,[]));
 }finally{await b.close();await writeFile('test-results/public-preview/report.json',JSON.stringify(report,null,2));}

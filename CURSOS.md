@@ -1,10 +1,20 @@
 # Cursos e pagamentos da Olimpus
 
-Versão 2.3 de 22 de dezembro de 2026
+Versão 2.4 de 22 de dezembro de 2026
 
 ## Experimentar no GitHub
 
 Abra a [biblioteca de demonstração](https://fontenelee.github.io/olimpus-cerimonial/cursos-demonstracao/) ou o [painel de cursos de demonstração](https://fontenelee.github.io/olimpus-cerimonial/cursos-demonstracao/?admin=1). Alterne entre a administração e a aluna na mesma aba. A conta e os preços são fictícios. Ao atualizar a página, você volta ao exemplo inicial. As simulações não criam cobranças nem enviam mensagens. Use apenas materiais de teste.
+
+## Navegar e pagar
+
+Em **Meus cursos**, escolha **Ver tópicos** para ir direto à aula desejada. Com mais de um curso na biblioteca, a busca inclui títulos de tópicos. O **Modo leitura** recolhe o índice. Use **Mostrar índice** para voltar à navegação.
+
+No **Catálogo**, selecione a oferta e confira o total e as aulas incluídas. Escolha Pix ou cartão antes de continuar para o Asaas. Se já tiver acesso a parte do pacote, confira o aviso. O preço é o total da oferta. Para um acordo particular, use **Combinar com a equipe**.
+
+Em **Pagamentos**, confira os totais confirmados e em aberto. Os totais abrangem todo o histórico. Os filtros por situação e a busca afetam a lista. Clique no pedido para ver a referência e as aulas incluídas ou retomar uma cobrança pendente. A administração também pode buscar por cliente e registrar pagamentos particulares. O total confirmado soma os pedidos aprovados sem descontar taxas. A revogação manual não altera o valor recebido. Confira o extrato do Asaas para conciliar estornos parciais, contestações e valores líquidos.
+
+Para ativar o acesso com Google, consulte [Login e atendimento](LOGIN_E_ATENDIMENTO.md).
 
 ## Usar no computador
 

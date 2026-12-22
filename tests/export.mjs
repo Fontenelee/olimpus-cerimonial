@@ -34,16 +34,15 @@ try{
   });
   await check(`Popup sem chamadas de backend em ${prefix||'raiz'}`,async()=>{
    await page.getByRole('link',{name:'Minha área',exact:true}).click();await page.locator('.auth-dialog[open]').waitFor();
-   assert.equal(await page.getByLabel('E-mail ou telefone',{exact:true}).isDisabled(),true);
-   await page.getByRole('link',{name:'Criar minha conta',exact:true}).click();
-   assert.equal(await page.getByLabel('Nome completo',{exact:true}).isDisabled(),true);
+   assert.equal(await page.locator('.auth-dialog input').count(),0);
+   assert.equal(await page.getByRole('link',{name:'Experimentar os cursos'}).evaluate(el=>el.href),base+'/cursos-demonstracao/');
    await page.keyboard.press('Escape');
    assert.deepEqual(apiRequests,[]);
   });
   await check(`URLs diretas e menu mobile em ${prefix||'raiz'}`,async()=>{
    await page.goto(base+'/privacidade/');assert.equal(await page.locator('h1').count(),1);
    await page.goto(base+'/entrar/');await page.locator('.auth-dialog[open]').waitFor();
-   assert.equal(await page.getByRole('button',{name:'Entrar na minha área',exact:true}).isDisabled(),true);
+   assert.equal(await page.locator('.auth-dialog input').count(),0);
    await page.goto(base+'/');await page.setViewportSize({width:390,height:844});
    await page.getByRole('button',{name:'Abrir menu'}).click();await page.getByRole('link',{name:'Entrar na minha área'}).click();
    await page.locator('.auth-dialog[open]').waitFor();

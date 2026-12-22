@@ -318,7 +318,11 @@ export function RelationshipApp() {
     return (
       <CompleteProfile
         person={state.viewer}
-        onComplete={() => void loadList()}
+        onComplete={() => {
+          if (new URLSearchParams(location.search).get("destino") === "cursos")
+            location.replace("/area/cursos");
+          else void loadList();
+        }}
       />
     );
   const selected = state.conversations.find((c) => c.id === active);
@@ -802,8 +806,8 @@ function CompleteProfile({
       </a>
       <h1>Só mais alguns detalhes.</h1>
       <p>
-        Olá, {person.name.split(" ")[0]}. Complete seus dados para abrir sua
-        conversa privada com a Olimpus.
+        Olá, {person.name.split(" ")[0]}. Complete seus dados para acessar o
+        atendimento e os cursos da Olimpus.
       </p>
       <form
         className="auth-form"
@@ -860,7 +864,7 @@ function CompleteProfile({
           </span>
         </label>
         <button className="portal-button primary" disabled={busy}>
-          {busy ? "Salvando…" : "Concluir cadastro e conversar"}
+          {busy ? "Salvando…" : "Concluir cadastro"}
         </button>
         {error && (
           <p className="auth-error" role="alert">

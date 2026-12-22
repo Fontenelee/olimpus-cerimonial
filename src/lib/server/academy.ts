@@ -66,6 +66,7 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("checkout"),
     offerId: id,
+    method: z.enum(["PIX", "CREDIT_CARD"]).optional(),
     version: z.int().positive(),
   }),
 ]);
@@ -158,7 +159,7 @@ export function overview(v: Viewer) {
   ).run(Date.now() - 3600000);
   const orders = db
     .prepare(
-      "SELECT id,userId,title,amount,source,status,created,courseIds,revoked," +
+      "SELECT id,userId,title,amount,source,status,created,courseIds,revoked,method," +
         (admin ? "note" : "checkout") +
         " FROM course_order " +
         (admin ? "" : "WHERE userId=?") +
@@ -192,6 +193,7 @@ export function overview(v: Viewer) {
     orders,
     clients,
     online: gatewayReady(),
+    sandbox: gatewayReady() && process.env.ASAAS_ENV === "sandbox",
     conversation,
   };
 }
@@ -243,7 +245,11 @@ export async function change(v: Viewer, request: Request) {
         409,
         "Você já tem acesso a todos os cursos desta oferta.",
       );
-    return checkout(v.id, { ...row, courses: ids } as unknown as Offer);
+    return checkout(
+      v.id,
+      { ...row, courses: ids } as unknown as Offer,
+      d.method,
+    );
   }
   if (d.action === "progress") {
     const c = db

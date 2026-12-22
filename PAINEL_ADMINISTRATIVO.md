@@ -1,6 +1,8 @@
 # Painel administrativo da Olimpus
 
-Versão 2.3 de 22 de dezembro de 2026.
+Consulte [Login e atendimento](LOGIN_E_ATENDIMENTO.md) para configurar o Google e [Cursos e pagamentos](CURSOS.md) para administrar o catálogo e conferir os pedidos.
+
+Versão 2.4 de 22 de dezembro de 2026.
 
 ## Gerenciar cursos
 

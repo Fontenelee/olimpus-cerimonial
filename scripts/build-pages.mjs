@@ -40,12 +40,15 @@ for(const path of await sourceFiles(join(stage,'src'))){
  let source=await readFile(path,'utf8');
  const sourcePath=relative(join(stage,'src'),path).split(sep).join('/');
  if(base&&!sourcePath.startsWith('components/academy/')&&!sourcePath.startsWith('components/admin/')&&!sourcePath.startsWith('lib/cms-')&&!sourcePath.startsWith('app/admin/')&&sourcePath!=='components/ContentPage.tsx')source=source.replace(/(["'`])\/(?=[A-Za-z0-9_#?$]|["'`])/g,(_,quote)=>quote+base+'/');
- if(path.endsWith('AuthPanel.tsx')) source=source.replace('Prévia pública para apresentação. Cadastro e acesso ao atendimento ainda não estão disponíveis neste link.','Site institucional. Cadastro e atendimento on-line não estão disponíveis nesta versão. Fale com a Olimpus pelos canais de contato.');
+
  await writeFile(path,source);
 }
 await writeFile(join(stage,'next.config.ts'),`export default {output:'export',trailingSlash:true,basePath:${JSON.stringify(base)},poweredByHeader:false,images:{unoptimized:true}};\n`);
 const siteOrigin=process.env.PAGES_SITE_URL?new URL(process.env.PAGES_SITE_URL).origin:'';
-const result=spawnSync(process.execPath,[join(root,'node_modules/next/dist/bin/next'),'build','--webpack'],{cwd:stage,stdio:'inherit',env:{...process.env,NEXT_TELEMETRY_DISABLED:'1',NEXT_PUBLIC_SITE_URL:siteOrigin,NEXT_PUBLIC_STATIC_EXPORT:'1',NEXT_PUBLIC_BASE_PATH:base}});
+const portal=(await readFile(join(root,'src/content/portal.json'),'utf8'))
+const portalOrigin=JSON.parse(portal).origin
+if(portalOrigin && (new URL(portalOrigin).protocol!=='https:'||new URL(portalOrigin).origin!==portalOrigin||portalOrigin===siteOrigin))throw Error('Defina a origem HTTPS do portal privado, sem caminho nem barra final.')
+const result=spawnSync(process.execPath,[join(root,'node_modules/next/dist/bin/next'),'build','--webpack'],{cwd:stage,stdio:'inherit',env:{...process.env,NEXT_TELEMETRY_DISABLED:'1',NEXT_PUBLIC_SITE_URL:siteOrigin,NEXT_PUBLIC_STATIC_EXPORT:'1',NEXT_PUBLIC_PORTAL_URL:portalOrigin,NEXT_PUBLIC_BASE_PATH:base}});
 if(result.status!==0)process.exit(result.status||1);
 // Only generated export directories directly inside this project may be replaced.
 if(relative(root,output)!==outputName || !output.startsWith(root+sep))throw new Error('Destino fora do projeto');

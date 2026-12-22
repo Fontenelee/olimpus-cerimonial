@@ -1,10 +1,24 @@
 # Configuração do login e atendimento
 
-## Google
+## Ativar o Google no computador
 
-Preencha `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` em `.env.local` com credenciais OAuth de aplicação web da sua conta Google Cloud. Configure consentimento e usuários de teste enquanto o aplicativo estiver em testes. O redirecionamento é a origem de `BETTER_AUTH_URL` seguida de `/api/auth/callback/google`, por exemplo `http://127.0.0.1:3000/api/auth/callback/google` para a prévia, se aceita na configuração do seu projeto. Use a mesma origem no navegador; `localhost` e `127.0.0.1` são origens distintas. Reinicie o servidor após alterar as credenciais.
+O site do GitHub Pages abre uma demonstração. O login e o cadastro pelo Google funcionam no projeto completo com o servidor e credenciais próprias da Olimpus. A chave do GitHub edita o conteúdo do site e não participa do login dos clientes.
 
-Após autenticar com Google, a pessoa completa CPF e telefone antes de conversar. Não há vinculação automática com conta de senha de mesmo e-mail. O fluxo Google real está pendente de configuração e teste. Referência: [Google no Better Auth](https://better-auth.com/docs/authentication/google).
+1. Acesse [Clientes no Google Cloud](https://console.cloud.google.com/auth/clients) com a conta que administrará a Olimpus. Selecione ou crie o projeto. Configure o nome, o e-mail de suporte e o público do aplicativo. Durante os testes, inclua as contas que vão experimentar o acesso.
+2. Crie um cliente OAuth do tipo **Aplicativo da Web**. Para o teste local, use a origem `http://127.0.0.1:3000` e o endereço de redirecionamento autorizado exato `http://127.0.0.1:3000/api/auth/callback/google`. Evite alternar entre localhost e 127.0.0.1.
+3. Salve e baixe o arquivo JSON do cliente. Guarde-o fora do projeto, da pasta de exportação e do GitHub. Não envie o arquivo nem as chaves no chat.
+4. Na pasta do projeto completo, com a instalação local já preparada, execute `node scripts/google-local.mjs "CAMINHO_COMPLETO_DO_ARQUIVO.json"`. Substitua o caminho pelo local do arquivo baixado. O utilitário confere o endereço de retorno e grava as duas credenciais apenas no arquivo privado .env.local. Ele preserva as chaves do banco e das sessões. Sem informar um caminho, o utilitário mostra o endereço de retorno esperado.
+5. Reinicie o servidor local. Abra [Entrar](http://127.0.0.1:3000/entrar?destino=cursos) e escolha **Continuar com Google**. No primeiro acesso, complete os dados e aceite o aviso de privacidade. A biblioteca abrirá em seguida. Saia e entre novamente para verificar o acesso à mesma conta. Se já tiver uma conta com senha para esse e-mail, use a senha. A plataforma não mescla contas automaticamente.
+
+## Ativar o acesso no site publicado
+
+Instale o pacote completo em um servidor HTTPS com dados persistentes, conforme o guia de hospedagem. Crie um cliente Web de produção no Google Cloud e autorize a origem do portal seguida de `/api/auth/callback/google`. Configure `BETTER_AUTH_URL` com a origem e defina `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` nas variáveis privadas da hospedagem. Reinicie o serviço e valide o acesso antes da divulgação.
+
+Se o site público continuar no GitHub Pages, coloque somente a origem HTTPS pública do portal no arquivo `src/content/portal.json`, no campo `origin`, sem barra final. Depois da publicação, o botão **Minha área** oferecerá acesso ao portal hospedado. O arquivo vazio mantém a demonstração. Nunca coloque uma chave nesse arquivo.
+
+O teste local automatizado usa credenciais fictícias. Ele verifica o início do login e do cadastro, o endereço para onde o Google devolve o usuário, o cancelamento e a conclusão de um perfil incompleto. A autorização de uma conta real precisa ser validada com as credenciais do projeto.
+
+Consulte os guias oficiais do [Google](https://developers.google.com/identity/protocols/oauth2/web-server) e do [Better Auth](https://better-auth.com/docs/authentication/google).
 
 ## E-mail
 

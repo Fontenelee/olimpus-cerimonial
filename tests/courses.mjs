@@ -246,15 +246,38 @@ try {
   );
   await btn("Abrir livro");
   await shot("book");
+  await btn("Ver tópicos");
+  await btn("Um mapa de convidados");
+  await page.waitForSelector("#ac-lesson:focus");
+  await btn("Modo leitura");
+  assert.equal(await page.locator(".ac-reader aside").isVisible(), false);
+  await btn("Mostrar índice");
+  await btn("Meus cursos");
   await btn("Iniciar curso");
   await shot("reader");
   await btn("Próximo tópico");
   await page.waitForSelector("#ac-lesson:focus");
-  assert.match(await page.locator("#ac-lesson").innerText(),/mapa de convidados/);
+  assert.match(
+    await page.locator("#ac-lesson").innerText(),
+    /mapa de convidados/,
+  );
   await btn("Catálogo");
+  await shot("catalog");
   await btn("Simular compra");
+  await page.getByLabel("Cartão de crédito").check();
+  await shot("checkout");
   await btn("Simular confirmação");
   await page.getByText(/Compra simulada/).waitFor();
+  await page
+    .getByLabel("Buscar por curso ou tópico")
+    .fill("ordem das entradas");
+  assert.equal(await page.locator(".ac-course").count(), 1);
+  await btn("Pagamentos");
+  await page.getByLabel("Situação").selectOption("paid");
+  await page.locator(".ac-receipt summary").click();
+  await shot("payments");
+  await page.getByLabel("Buscar curso ou pedido").fill("ausente");
+  await page.getByText(/Nenhum resultado/).waitFor();
   await btn("Testar administração");
   await shot("admin");
   await btn("Criar curso");
@@ -272,12 +295,23 @@ try {
   page.once("dialog", (d) => d.accept());
   await btn("Confirmar liberação");
   await page.getByText(/Acesso liberado/).waitFor();
+  await shot("admin-payments");
   await btn("Ver como aluna");
   await page.getByText("Curso de teste").waitFor();
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(dest);
   await page.getByText("Os primeiros passos").first().waitFor();
   await shot("mobile");
+  await btn("Catálogo");
+  await btn("Simular compra");
+  await shot("checkout-mobile");
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    true,
+  );
+  await btn("Cancelar");
   for (const tab of [
     "Catálogo",
     "Pagamentos",

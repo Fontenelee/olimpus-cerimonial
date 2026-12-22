@@ -23,4 +23,12 @@ CREATE INDEX IF NOT EXISTS course_order_access ON course_order(userId,status,rev
 CREATE TABLE IF NOT EXISTS asaas_event (id TEXT PRIMARY KEY, orderId TEXT NOT NULL, event TEXT NOT NULL, received INTEGER NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS pending_checkout ON course_order(userId,offerId) WHERE status='pending' AND source='online';
 `);
+  if (
+    !db
+      .prepare("PRAGMA table_info(course_order)")
+      .all()
+      .some((column) => column.name === "method")
+  ) {
+    db.exec("ALTER TABLE course_order ADD COLUMN method TEXT");
+  }
 }

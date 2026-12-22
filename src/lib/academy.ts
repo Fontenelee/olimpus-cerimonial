@@ -38,6 +38,7 @@ export type Order = {
   note?: string;
   revoked: number | null;
   checkout?: string;
+  method?: "PIX"|"CREDIT_CARD"|null;
 };
 export type AcademyData = {
   admin: boolean;
@@ -47,6 +48,7 @@ export type AcademyData = {
   orders: Order[];
   clients: { id: string; name: string; email: string }[];
   online: boolean;
+  sandbox?: boolean;
   conversation: string;
 };
 export const money = (amount: number) =>

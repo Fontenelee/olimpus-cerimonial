@@ -83,6 +83,23 @@ assert.ok(
 );
 assert.ok(reconcile({ ...paid, id: "event3" }));
 assert.ok(courses.every((id) => !hasAccess("aluna", id)));
+for (const method of ["PIX", "CREDIT_CARD"] as const) {
+  const id = randomUUID();
+  globalThis.fetch = async (input, init) => {
+    assert.deepEqual(JSON.parse(String(init?.body)).billingTypes, [method]);
+    return Response.json({ id });
+  };
+  await checkout("outro", { ...offer, id: randomUUID() }, method);
+  assert.equal(
+    db.prepare("SELECT method FROM course_order WHERE providerId=?").get(id)
+      ?.method,
+    method,
+  );
+  assert.equal(hasAccess("outro", courses[0]), false);
+}
+console.log(
+  "PASS escolhas separadas de Pix e cartão, sem liberação antecipada.",
+);
 db.close();
 console.log(
   "PASS Asaas simulado localmente: corpo do pedido, valor, token, repetição, liberação, isolamento, estorno e notificação tardia.",

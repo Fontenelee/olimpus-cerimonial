@@ -1,6 +1,8 @@
 # Hospedar o Olimpus
 
-Atualização 2.3 de 22 de dezembro de 2026. Veja [Cursos e pagamentos](CURSOS.md) e [Painel administrativo](PAINEL_ADMINISTRATIVO.md). A área de cursos usa o login do portal. A [demonstração no GitHub](https://fontenelee.github.io/olimpus-cerimonial/cursos-demonstracao/) usa dados fictícios.
+Consulte [Login e atendimento](LOGIN_E_ATENDIMENTO.md) para configurar o Google e [Cursos e pagamentos](CURSOS.md) para administrar o catálogo e conferir os pedidos.
+
+Atualização 2.4 de 22 de dezembro de 2026. Veja [Cursos e pagamentos](CURSOS.md) e [Painel administrativo](PAINEL_ADMINISTRATIVO.md). A área de cursos usa o login do portal. A [demonstração no GitHub](https://fontenelee.github.io/olimpus-cerimonial/cursos-demonstracao/) usa dados fictícios.
 
 O painel edita conteúdo, fotos, contatos e páginas por conexão autorizada ao GitHub. Funciona no GitHub Pages; login/chat dos clientes continuam dependendo de Node. Os ZIPs entregues são cópias desta versão. Depois de editar pelo painel, obtenha a versão atualizada no repositório antes de gerar novas cópias para outra hospedagem.
 

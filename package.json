@@ -1,12 +1,13 @@
 {
   "name": "olimpus-cerimonial",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
     "build": "node scripts/validate-content.mjs && next build --webpack",
     "preview": "node scripts/start.mjs",
     "configurar:local": "node scripts/setup-local.mjs",
+    "configurar:google": "node scripts/google-local.mjs",
     "test:portal": "node tests/portal.mjs",
     "test:cursos": "node tests/courses.mjs && tsx tests/gateway.ts",
     "typecheck": "tsc --noEmit",

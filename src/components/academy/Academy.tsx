@@ -1,17 +1,17 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import { site } from "@/content/site";
+import { site, photos } from "@/content/site";
 import { sitePath } from "@/lib/cms-path";
 import { portalFetch } from "@/lib/portal-client";
 import {
   money,
-  statusNames,
   type AcademyData,
   type Lesson,
   type Course,
   type Asset,
   type Offer,
 } from "@/lib/academy";
+import { Payments, PaymentChoice, type Method } from "./Payments";
 import { Book } from "./Book";
 import { sample, simulate } from "./demo";
 
@@ -175,6 +175,10 @@ export function Academy({ demo = false }: { demo?: boolean }) {
     alert = useRef<HTMLDivElement>(null),
     blobs = useRef<string[]>([]);
   const admin = data?.admin || false;
+  const [method, setMethod] = useState<Method>("PIX");
+  const [search, setSearch] = useState("");
+  const [expanded, setExpanded] = useState("");
+  const [reading, setReading] = useState(false);
   useEffect(() => {
     requestId.current = "";
   }, [student, ids, grantTitle, paid, amount, receipt]);
@@ -257,6 +261,9 @@ export function Academy({ demo = false }: { demo?: boolean }) {
     )
       return false;
     setTab(next);
+    setExpanded("");
+    setSearch("");
+    setReading(false);
     setEdit(null);
     setActive("");
     setIndex(0);
@@ -328,16 +335,31 @@ export function Academy({ demo = false }: { demo?: boolean }) {
       </main>
     );
   const list = data.courses.filter((c) => admin || c.published);
+  const library = list.filter((c) => admin || c.access);
+  const matches = library.filter((c) =>
+    [c.title, c.intro, ...c.lessons.map((l) => l.title)]
+      .join(" ")
+      .toLocaleLowerCase("pt-BR")
+      .includes(search.toLocaleLowerCase("pt-BR").trim()),
+  );
+  const cover =
+    tab === "Catálogo"
+      ? photos.car
+      : tab === "Pagamentos"
+        ? photos.toast
+        : photos.ceremony;
   const current = list.find((c) => c.id === active);
   const lesson = current?.lessons[index];
   const topics = edit?.lessons || [];
-  const title = edit
-    ? edit.version
-      ? "Editar curso"
-      : "Criar curso"
-    : current?.title || offer
-      ? current?.title || (offer?.version ? "Editar oferta" : "Nova oferta")
-      : tab;
+  const title = buy
+    ? "Finalizar pedido"
+    : edit
+      ? edit.version
+        ? "Editar curso"
+        : "Criar curso"
+      : current?.title || offer
+        ? current?.title || (offer?.version ? "Editar oferta" : "Nova oferta")
+        : tab;
   const selection = (keys: string[], setKeys: (a: string[]) => void) => (
     <fieldset className="ac-select">
       <legend>Cursos incluídos</legend>
@@ -418,13 +440,14 @@ export function Academy({ demo = false }: { demo?: boolean }) {
       h?.scrollIntoView({ block: "start", behavior: "instant" });
     });
   }
-  function showCourse(c: Course) {
+  function showCourse(c: Course, at?: number) {
     setActive(c.id);
     setIndex(
-      Math.max(
-        0,
-        c.lessons.findIndex((l) => !c.done.includes(l.id)),
-      ),
+      at ??
+        Math.max(
+          0,
+          c.lessons.findIndex((l) => !c.done.includes(l.id)),
+        ),
     );
     setNote("");
     window.scrollTo(0, 0);
@@ -516,8 +539,8 @@ export function Academy({ demo = false }: { demo?: boolean }) {
           aria-label="Sobre a demonstração"
         >
           <span>
-            <strong>Demonstração interativa</strong> · Dados fictícios. Nada é
-            enviado ou cobrado. Ao recarregar, tudo recomeça.
+            <strong>Demonstração</strong> · Dados fictícios, sem cobrança.
+            Recarregar reinicia o teste.
           </span>
           <button
             disabled={busy}
@@ -530,81 +553,101 @@ export function Academy({ demo = false }: { demo?: boolean }) {
           </button>
         </div>
       )}
-      <main className="ac-main">
-        <nav aria-label="Cursos e pagamentos">
-          {(admin ? adminTabs : studentTabs).map((t) => (
-            <button
-              key={t}
-              disabled={busy}
-              aria-current={t === tab ? "page" : undefined}
-              onClick={() => navigate(t)}
-            >
-              {t}
-            </button>
-          ))}
-        </nav>
-        <div className="ac-title">
-          <div>
-            {(active || edit || offer) && (
+      <main className={"ac-main" + (reading ? " ac-reading" : "")}>
+        <div
+          className={
+            "ac-stage" + (active || edit || offer || buy ? " ac-compact" : "")
+          }
+        >
+          <img
+            className="ac-photo"
+            alt=""
+            src={
+              cover.src ||
+              sitePath(
+                "/images/" +
+                  cover.name +
+                  (cover === photos.toast ? "-624" : "-1200") +
+                  ".webp",
+              )
+            }
+          />
+
+          <nav aria-label="Cursos e pagamentos">
+            {(admin ? adminTabs : studentTabs).map((t) => (
               <button
-                className="ac-back"
+                key={t}
                 disabled={busy}
-                onClick={() => navigate(tab)}
+                aria-current={t === tab ? "page" : undefined}
+                onClick={() => navigate(t)}
               >
-                Voltar a {tab.toLowerCase()}
+                {t}
               </button>
-            )}
-            <h1>{title}</h1>
-            {!active && !edit && !offer && (
-              <p>
-                {tab === "Meus cursos"
-                  ? "Olá, " +
-                    data.name.split(" ")[0] +
-                    ". Continue de onde parou."
-                  : tab === "Cursos"
-                    ? "Organize os tópicos e publique quando estiver tudo pronto."
-                    : tab === "Ofertas"
-                      ? "Venda um curso avulso ou reúna vários em um pacote."
-                      : tab === "Liberar acesso"
-                        ? "Selecione a conta que receberá os cursos."
-                        : tab === "Catálogo"
-                          ? "Conheça os cursos e pacotes disponíveis."
-                          : "Consulte as confirmações e o histórico de acesso."}
-              </p>
-            )}
+            ))}
+          </nav>
+          <div className="ac-title">
+            <div>
+              {(active || edit || offer || buy) && (
+                <button
+                  className="ac-back"
+                  disabled={busy}
+                  onClick={() => navigate(tab)}
+                >
+                  Voltar a {tab.toLowerCase()}
+                </button>
+              )}
+              <h1>{title}</h1>
+              {!active && !edit && !offer && !buy && (
+                <p>
+                  {tab === "Meus cursos"
+                    ? "Olá, " +
+                      data.name.split(" ")[0] +
+                      ". Continue de onde parou."
+                    : tab === "Cursos"
+                      ? "Organize os tópicos e publique quando estiver tudo pronto."
+                      : tab === "Ofertas"
+                        ? "Venda um curso avulso ou reúna vários em um pacote."
+                        : tab === "Liberar acesso"
+                          ? "Selecione a conta que receberá os cursos."
+                          : tab === "Catálogo"
+                            ? "Conheça os cursos e pacotes disponíveis."
+                            : "Consulte as confirmações e o histórico de acesso."}
+                </p>
+              )}
+            </div>
+            {!edit &&
+              !buy &&
+              !offer &&
+              !active &&
+              (tab === "Meus cursos" || tab === "Catálogo" ? null : tab ===
+                "Cursos" ? (
+                <button className="ink" onClick={() => setEdit(emptyCourse())}>
+                  Criar curso
+                </button>
+              ) : tab === "Ofertas" ? (
+                <button
+                  className="ink"
+                  onClick={() => {
+                    setOffer(emptyOffer());
+                    setPrice("");
+                  }}
+                >
+                  Nova oferta
+                </button>
+              ) : !demo ? (
+                <button
+                  disabled={busy}
+                  onClick={() =>
+                    void run(async () => {
+                      await load();
+                      tell("Dados atualizados.");
+                    })
+                  }
+                >
+                  Atualizar
+                </button>
+              ) : null)}
           </div>
-          {!edit &&
-            !offer &&
-            !active &&
-            (tab === "Meus cursos" || tab === "Catálogo" ? (
-              <Book />
-            ) : tab === "Cursos" ? (
-              <button className="ink" onClick={() => setEdit(emptyCourse())}>
-                Criar curso
-              </button>
-            ) : tab === "Ofertas" ? (
-              <button
-                className="ink"
-                onClick={() => {
-                  setOffer(emptyOffer());
-                  setPrice("");
-                }}
-              >
-                Nova oferta
-              </button>
-            ) : !demo ? (
-              <button
-                disabled={busy}
-                onClick={() =>
-                  void run(async () => {
-                    await load();
-                    tell("Dados atualizados.");
-                  })
-                }
-              >
-                Atualizar
-              </button>
-            ) : null)}
         </div>
         <div
           tabIndex={-1}
@@ -615,6 +658,12 @@ export function Academy({ demo = false }: { demo?: boolean }) {
           {error || note}
         </div>
         <fieldset className="ac-body" disabled={busy}>
+          {data.sandbox && (
+            <p className="ac-notice" role="status">
+              Asaas em ambiente de testes. Use apenas dados de teste. As
+              cobranças on-line são simuladas.
+            </p>
+          )}
           {edit ? (
             <form
               className="ac-editor"
@@ -831,6 +880,18 @@ export function Academy({ demo = false }: { demo?: boolean }) {
             <div className="ac-reader">
               <aside>
                 <h3>Conteúdo do curso</h3>
+                {!admin && (
+                  <>
+                    <progress
+                      aria-label="Progresso do curso"
+                      value={current.done.length}
+                      max={current.count}
+                    />
+                    <small>
+                      {current.done.length} de {current.count} concluídos
+                    </small>
+                  </>
+                )}
                 {current.lessons.map((l, i) => (
                   <button
                     key={l.id}
@@ -866,6 +927,16 @@ export function Academy({ demo = false }: { demo?: boolean }) {
                 ))}
               </aside>
               <article key={lesson.id}>
+                <button
+                  className="ac-focus"
+                  aria-pressed={reading}
+                  onClick={() => {
+                    setReading(!reading);
+                    focusTopic();
+                  }}
+                >
+                  {reading ? "Mostrar índice" : "Modo leitura"}
+                </button>
                 <h2 tabIndex={-1} id="ac-lesson">
                   {lesson.title}
                 </h2>
@@ -919,6 +990,22 @@ export function Academy({ demo = false }: { demo?: boolean }) {
                     {ask}
                   </>
                 )}
+                {index > 0 && (
+                  <button
+                    className="ac-next ac-prev"
+                    onClick={() => {
+                      if (message && !confirm("Descartar sua pergunta?"))
+                        return;
+                      setAsking("");
+                      setMessage("");
+                      setIndex(index - 1);
+                      setNote("");
+                      focusTopic();
+                    }}
+                  >
+                    Tópico anterior
+                  </button>
+                )}
                 {index + 1 < current.count && (
                   <button
                     className="ac-next"
@@ -933,6 +1020,11 @@ export function Academy({ demo = false }: { demo?: boolean }) {
                     }}
                   >
                     Próximo tópico <Mark />
+                  </button>
+                )}
+                {index + 1 === current.count && (
+                  <button className="ac-next" onClick={() => navigate(tab)}>
+                    Voltar a {tab.toLowerCase()}
                   </button>
                 )}
               </article>
@@ -985,7 +1077,29 @@ export function Academy({ demo = false }: { demo?: boolean }) {
             </form>
           ) : tab === "Cursos" || tab === "Meus cursos" ? (
             <>
-              {!list.some((c) => admin || c.access) && (
+              {library.length > 1 && (
+                <div className="ac-search">
+                  <label>
+                    Buscar por curso ou tópico
+                    <input
+                      type="search"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="O que você quer encontrar?"
+                    />
+                  </label>
+                  <small aria-live="polite">
+                    {matches.length} de {library.length} cursos
+                  </small>
+                </div>
+              )}
+              {matches.length === 0 && library.length > 0 && (
+                <p>
+                  Nenhum curso encontrado.{" "}
+                  <button onClick={() => setSearch("")}>Limpar busca</button>
+                </p>
+              )}
+              {!library.length && (
                 <section className="ac-empty">
                   <h2>
                     {admin
@@ -999,57 +1113,103 @@ export function Academy({ demo = false }: { demo?: boolean }) {
                   </p>
                 </section>
               )}
-              {list
-                .filter((c) => admin || c.access)
-                .map((c) => (
-                  <section className="ac-row" key={c.id}>
-                    <div>
-                      <h2>{c.title}</h2>
-                      <small>
-                        {admin
-                          ? (c.published ? "Publicado" : "Rascunho") + " · "
-                          : ""}
-                        {admin
-                          ? c.count +
-                            " " +
-                            (c.count === 1 ? "tópico" : "tópicos")
-                          : c.done.length +
-                            " de " +
-                            c.count +
-                            " tópicos concluídos"}
-                      </small>
-                      <p>{c.intro}</p>
-                      {!admin && (
+              {matches.map((c, n) => (
+                <section className="ac-row ac-course" key={c.id}>
+                  {!admin && (
+                    <div className="ac-jacket">
+                      {n === 0 ? (
+                        <Book />
+                      ) : (
+                        <span className="ac-print">
+                          <img alt="" src={site.logo} />
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  <div>
+                    <h2>{c.title}</h2>
+                    <small>
+                      {admin
+                        ? (c.published ? "Publicado" : "Rascunho") + " · "
+                        : ""}
+                      {admin
+                        ? c.count + " " + (c.count === 1 ? "tópico" : "tópicos")
+                        : c.done.length +
+                          " de " +
+                          c.count +
+                          " tópicos concluídos"}
+                    </small>
+                    <p>{c.intro}</p>
+                    {!admin && (
+                      <div className="ac-track">
                         <progress
                           aria-label={"Progresso de " + c.title}
                           max={c.count}
                           value={c.done.length}
                         />
-                      )}
-                    </div>
-                    <div className="ac-flex">
-                      {admin && (
-                        <button className="ink" onClick={() => setEdit(c)}>
-                          Editar curso
-                        </button>
-                      )}
-                      <button
-                        className={admin ? "" : "ink"}
-                        disabled={!c.count}
-                        onClick={() => showCourse(c)}
-                      >
-                        {admin
-                          ? "Visualizar"
-                          : !c.done.length
-                            ? "Iniciar curso"
-                            : c.done.length === c.count
-                              ? "Rever curso"
-                              : "Continuar"}{" "}
-                        <Mark />
+                        <small>
+                          {Math.round((c.done.length * 100) / c.count)}%
+                        </small>
+                      </div>
+                    )}
+                  </div>
+                  <div className="ac-flex">
+                    {admin && (
+                      <button className="ink" onClick={() => setEdit(c)}>
+                        Editar curso
                       </button>
+                    )}
+                    <button
+                      className={admin ? "" : "ink"}
+                      disabled={!c.count}
+                      onClick={() => showCourse(c)}
+                    >
+                      {admin
+                        ? "Visualizar"
+                        : !c.done.length
+                          ? "Iniciar curso"
+                          : c.done.length === c.count
+                            ? "Rever curso"
+                            : "Continuar"}{" "}
+                      <Mark />
+                    </button>
+                    {c.count > 0 && (
+                      <button
+                        aria-expanded={expanded === c.id}
+                        onClick={() =>
+                          setExpanded(expanded === c.id ? "" : c.id)
+                        }
+                      >
+                        {expanded === c.id ? "Ocultar tópicos" : "Ver tópicos"}
+                      </button>
+                    )}
+                  </div>
+                  {expanded === c.id && (
+                    <div className="ac-outline">
+                      {c.lessons.map((l, i) => (
+                        <button
+                          key={l.id}
+                          onClick={() => {
+                            showCourse(c, i);
+                            focusTopic();
+                          }}
+                        >
+                          <span>
+                            {String(i + 1).padStart(2, "0")}　{l.title}
+                          </span>
+                          {c.done.includes(l.id) ? (
+                            <span>
+                              Concluído <Mark kind="done" />
+                            </span>
+                          ) : (
+                            <Mark />
+                          )}
+                        </button>
+                      ))}
                     </div>
-                  </section>
-                ))}
+                  )}
+                </section>
+              ))}
               {!admin && (
                 <button
                   className="ac-next"
@@ -1062,20 +1222,14 @@ export function Academy({ demo = false }: { demo?: boolean }) {
           ) : tab === "Ofertas" || tab === "Catálogo" ? (
             <>
               {buy ? (
-                <section className="ac-empty">
-                  <h2>
-                    {buy.title} · {money(buy.price)}
-                  </h2>
-                  <p>
-                    {buy.courses
-                      .map((id) => list.find((c) => c.id === id)?.title)
-                      .join(" · ")}
-                  </p>
-                  <p>
-                    {demo
-                      ? "Esta simulação libera os cursos até você recarregar a página."
-                      : "Você pagará no ambiente do Asaas. Aguarde a confirmação em Pagamentos para acessar as aulas."}
-                  </p>
+                <section className="ac-checkout">
+                  <PaymentChoice
+                    offer={buy}
+                    courses={list}
+                    method={method}
+                    change={setMethod}
+                    demo={demo}
+                  />
                   <div className="ac-flex">
                     <button
                       className="ink"
@@ -1089,6 +1243,7 @@ export function Academy({ demo = false }: { demo?: boolean }) {
                                 amount: buy.price,
                                 userId: "aluna",
                                 online: true,
+                                method,
                               },
                               "Compra simulada. Nenhum valor foi cobrado.",
                               "Meus cursos",
@@ -1102,6 +1257,7 @@ export function Academy({ demo = false }: { demo?: boolean }) {
                                     action: "checkout",
                                     offerId: buy.id,
                                     version: buy.version,
+                                    method,
                                   }),
                                 },
                               );
@@ -1132,7 +1288,7 @@ export function Academy({ demo = false }: { demo?: boolean }) {
                     if (!admin && !available) return null;
                     const owned = courses.every((c) => c?.access);
                     return (
-                      <section key={o.id} className="ac-row">
+                      <section key={o.id} className="ac-row ac-offer">
                         <div>
                           <h2>{o.title}</h2>
                           <small>
@@ -1182,6 +1338,7 @@ export function Academy({ demo = false }: { demo?: boolean }) {
                                   className="ink"
                                   disabled={!!asking}
                                   onClick={() => {
+                                    setMethod("PIX");
                                     setBuy(o);
                                     window.scrollTo(0, 0);
                                   }}
@@ -1364,80 +1521,20 @@ export function Academy({ demo = false }: { demo?: boolean }) {
               )}
             </form>
           ) : (
-            <>
-              {!demo && !data.online && (
-                <p className="ac-empty">
-                  Pagamento on-line indisponível.{" "}
-                  {admin
-                    ? "Você pode registrar pagamentos particulares em Liberar acesso."
-                    : "Combine o pagamento com a equipe pelo catálogo."}
-                </p>
-              )}
-              {!data.orders.length && <p>Nenhum pedido registrado.</p>}
-              {data.orders.map((o) => {
-                const user = data.clients.find((c) => c.id === o.userId);
-                return (
-                  <section key={o.id} className="ac-row">
-                    <div>
-                      <h2>{o.title}</h2>
-                      <small>
-                        {new Date(o.created).toLocaleString("pt-BR")} ·{" "}
-                        {o.source === "manual"
-                          ? "Particular"
-                          : o.source === "online"
-                            ? "Asaas"
-                            : "Sem cobrança"}
-                      </small>
-                      {admin && (
-                        <p>
-                          {user?.name} · {user?.email}
-                        </p>
-                      )}
-                      <p>
-                        {o.courseIds
-                          .map(
-                            (id) =>
-                              list.find((c) => c.id === id)?.title ||
-                              "Curso indisponível",
-                          )
-                          .join(" · ")}
-                      </p>
-                      {admin && o.note && <p>Nota interna · {o.note}</p>}
-                      <strong>
-                        {money(o.amount)} · {statusNames[o.status]}
-                        {o.revoked ? " · Acesso revogado" : ""}
-                      </strong>
-                    </div>
-                    <div className="ac-flex">
-                      {admin && o.status === "approved" && !o.revoked ? (
-                        <button
-                          onClick={() => {
-                            if (
-                              confirm(
-                                "Revogar o acesso deste pedido? Outros pedidos continuam válidos. Isso não faz estorno.",
-                              )
-                            )
-                              void save(
-                                "revoke",
-                                { orderId: o.id },
-                                "Acesso deste pedido revogado.",
-                              );
-                          }}
-                        >
-                          Revogar acesso
-                        </button>
-                      ) : (
-                        !admin &&
-                        o.checkout &&
-                        o.status === "pending" && (
-                          <a href={o.checkout}>Retomar pagamento</a>
-                        )
-                      )}
-                    </div>
-                  </section>
-                );
-              })}
-            </>
+            <Payments
+              data={data}
+              demo={demo}
+              go={(next) => {
+                if (navigate(next) && next === "Liberar acesso") setPaid(true);
+              }}
+              revoke={(id) =>
+                void save(
+                  "revoke",
+                  { orderId: id },
+                  "Acesso deste pedido revogado.",
+                )
+              }
+            />
           )}
         </fieldset>
       </main>

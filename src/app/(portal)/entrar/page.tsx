@@ -16,11 +16,15 @@ export default async function Login({
       mail={mailReady()}
       local={localMode()}
       error={
-        query.erro
-          ? "Não foi possível concluir o acesso com Google. Tente novamente ou entre com sua senha."
-          : query.sessao
-            ? "Sua sessão terminou. Entre novamente para continuar."
-            : undefined
+        query.error === "account_not_linked"
+          ? "Este e-mail já tem cadastro. Entre com sua senha para acessar a conta existente."
+          : query.error === "access_denied"
+            ? "A autorização do Google foi cancelada. Você pode tentar de novo."
+            : query.erro || query.error
+              ? "Não foi possível concluir o acesso com Google. Tente novamente ou entre com sua senha."
+              : query.sessao
+                ? "Sua sessão terminou. Entre novamente para continuar."
+                : undefined
       }
     />
   );
