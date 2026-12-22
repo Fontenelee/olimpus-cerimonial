@@ -44,6 +44,7 @@ export type AcademyData = {
   admin: boolean;
   name: string;
   courses: Course[];
+  trash?: Pick<Course,"id"|"title"|"version"|"count">[];
   offers: Offer[];
   orders: Order[];
   clients: { id: string; name: string; email: string }[];

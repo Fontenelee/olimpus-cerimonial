@@ -39,7 +39,7 @@ async function sourceFiles(dir){const files=[];for(const item of await readdir(d
 for(const path of await sourceFiles(join(stage,'src'))){
  let source=await readFile(path,'utf8');
  const sourcePath=relative(join(stage,'src'),path).split(sep).join('/');
- if(base&&!sourcePath.startsWith('components/academy/')&&!sourcePath.startsWith('components/admin/')&&!sourcePath.startsWith('lib/cms-')&&!sourcePath.startsWith('app/admin/')&&sourcePath!=='components/ContentPage.tsx')source=source.replace(/(["'`])\/(?=[A-Za-z0-9_#?$]|["'`])/g,(_,quote)=>quote+base+'/');
+ if(base&&sourcePath!=='components/Travel.tsx'&&!sourcePath.startsWith('components/academy/')&&!sourcePath.startsWith('components/admin/')&&!sourcePath.startsWith('lib/cms-')&&!sourcePath.startsWith('app/admin/')&&sourcePath!=='components/ContentPage.tsx')source=source.replace(/(["'`])\/(?=[A-Za-z0-9_#?$]|["'`])/g,(_,quote)=>quote+base+'/');
 
  await writeFile(path,source);
 }

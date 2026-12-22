@@ -46,6 +46,11 @@ const offer = z.object({
 });
 const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("course"), course }),
+  z.object({
+    action: z.enum(["deleteCourse", "restoreCourse"]),
+    courseId: id,
+    version: z.int().positive(),
+  }),
   z.object({ action: z.literal("offer"), offer }),
   z.object({
     action: z.literal("grant"),
@@ -114,7 +119,9 @@ export async function overview(v: Viewer) {
     db
       .prepare(
         "SELECT * FROM course " +
-          (admin ? "" : "WHERE published=1") +
+          (admin
+            ? "WHERE NOT EXISTS(SELECT 1 FROM course_trash WHERE courseId=course.id)"
+            : "WHERE published=1") +
           " ORDER BY rowid DESC",
       )
       .all() as unknown as (Omit<Course, "lessons"> & { lessons: string })[]
@@ -152,8 +159,8 @@ export async function overview(v: Viewer) {
     }))
     .filter(
       (o) =>
-        admin ||
-        (o.active && o.courses.every((id) => courses.some((c) => c.id === id))),
+        (admin || o.active) &&
+        o.courses.every((id) => courses.some((c) => c.id === id)),
     );
   db.prepare(
     "UPDATE course_order SET status='expired' WHERE source='online' AND status='pending' AND created<?",
@@ -190,6 +197,13 @@ export async function overview(v: Viewer) {
       : courses.filter(
           (c) => c.access || offers.some((o) => o.courses.includes(c.id)),
         ),
+    trash: admin
+      ? db
+          .prepare(
+            "SELECT c.id,c.title,c.version,json_array_length(c.lessons) AS count FROM course c JOIN course_trash t ON t.courseId=c.id ORDER BY t.removed DESC",
+          )
+          .all()
+      : undefined,
     offers,
     orders,
     clients,
@@ -276,7 +290,41 @@ export async function change(v: Viewer, request: Request) {
   db.exec("BEGIN IMMEDIATE");
   try {
     let target = "";
-    if (d.action === "course") {
+    if (d.action === "deleteCourse" || d.action === "restoreCourse") {
+      target = d.courseId;
+      const row = db
+        .prepare("SELECT id FROM course WHERE id=? AND version=?")
+        .get(target, d.version);
+      const removed = db
+        .prepare("SELECT 1 FROM course_trash WHERE courseId=?")
+        .get(target);
+      if (!row || !!removed !== (d.action === "restoreCourse")) conflict();
+      if (removed) {
+        db.prepare("DELETE FROM course_trash WHERE courseId=?").run(target);
+      } else {
+        if (
+          db
+            .prepare(
+              "SELECT 1 FROM course_order o, json_each(o.courseIds) j WHERE j.value=? AND o.revoked IS NULL AND o.status IN ('approved','pending','in_mediation')",
+            )
+            .get(target)
+        )
+          throw new PortalError(
+            409,
+            "Há acessos ou pagamentos em andamento. Confira os pedidos em Pagamentos antes de excluir o curso.",
+          );
+        db.prepare("INSERT INTO course_trash VALUES(?,?)").run(
+          target,
+          Date.now(),
+        );
+        db.prepare(
+          "UPDATE course_offer SET active=0, version=version+1 WHERE EXISTS(SELECT 1 FROM json_each(course_offer.courseIds) WHERE value=?)",
+        ).run(target);
+      }
+      db.prepare(
+        "UPDATE course SET published=0,version=version+1 WHERE id=?",
+      ).run(target);
+    } else if (d.action === "course") {
       const c = d.course;
       if (
         c.published &&
@@ -324,7 +372,7 @@ export async function change(v: Viewer, request: Request) {
       const result = c.version
         ? db
             .prepare(
-              "UPDATE course SET title=?,intro=?,published=?,lessons=?,version=version+1 WHERE id=? AND version=?",
+              "UPDATE course SET title=?,intro=?,published=?,lessons=?,version=version+1 WHERE id=? AND version=? AND NOT EXISTS(SELECT 1 FROM course_trash WHERE courseId=course.id)",
             )
             .run(...params, c.version)
         : db
@@ -337,6 +385,12 @@ export async function change(v: Viewer, request: Request) {
     } else if (d.action === "offer") {
       const o = d.offer;
       if (o.active) validCourses(o.courses);
+      if (
+        o.courses.some((key) =>
+          db.prepare("SELECT 1 FROM course_trash WHERE courseId=?").get(key),
+        )
+      )
+        conflict();
       const params = [
         o.title,
         o.price,
@@ -401,7 +455,7 @@ export async function change(v: Viewer, request: Request) {
         d.note,
         d.requestId,
       );
-    } else {
+    } else if (d.action === "revoke") {
       target = d.orderId;
       if (
         !db

@@ -1,4 +1,5 @@
 "use client";
+import { Travel } from "@/components/Travel";
 import { site, photos } from "@/content/site";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { portalFetch, authRequest } from "@/lib/portal-client";
@@ -95,6 +96,7 @@ export function RelationshipApp() {
     body: string;
     id: string;
   } | null>(null);
+  const positions = useRef(new Map<string, number>());
   const nearBottom = useRef(true);
   const firstLoad = useRef(true);
   const initialSelection = useRef(false);
@@ -205,6 +207,15 @@ export function RelationshipApp() {
   }, [active]);
   useEffect(() => {
     if (!messages.length) return;
+    if (firstLoad.current && positions.current.has(active) && feed.current) {
+      feed.current.scrollTop = positions.current.get(active)!;
+      nearBottom.current =
+        feed.current.scrollHeight -
+          feed.current.clientHeight -
+          feed.current.scrollTop <
+        100;
+      firstLoad.current = false;
+    }
     if (firstLoad.current || nearBottom.current) {
       feed.current?.scrollTo({ top: feed.current.scrollHeight });
       firstLoad.current = false;
@@ -358,12 +369,21 @@ export function RelationshipApp() {
             alt="Olimpus Cerimonial — início"
           />
         </a>
+        <Travel
+          view={JSON.stringify([active, showTeam, showDetails])}
+          restore={(point) => {
+            const [id, team, details] = JSON.parse(point);
+            const valid = state.conversations.some((c) => c.id === id);
+            select(valid ? id : "");
+            setShowTeam(team && state.viewer.role === "admin");
+            setShowDetails(details && valid);
+          }}
+        />
         <nav aria-label="Sua área">
           <button
             className={!showTeam && selected?.kind !== "team" ? "active" : ""}
             onClick={() => {
-              setShowTeam(false);
-              setActive("");
+              select("");
             }}
           >
             <PortalIcon name="chat" />
@@ -569,13 +589,10 @@ export function RelationshipApp() {
             ) : (
               <>
                 <header className="conversation-header">
-                  <button
-                    className="mobile-back icon-button"
-                    aria-label="Voltar para conversas"
-                    onClick={() => setActive("")}
-                  >
-                    <PortalIcon name="back" />
-                  </button>
+                  <Travel
+                    backLabel="Voltar para conversas"
+                    previous={() => select("")}
+                  />
                   <div className="person-avatar">
                     {initials(title || "Olimpus")}
                   </div>
@@ -634,7 +651,13 @@ export function RelationshipApp() {
                       aria-live="polite"
                       onScroll={() => {
                         const el = feed.current;
-                        if (!el) return;
+                        if (!el || !el.clientHeight || !detail) return;
+                        if (
+                          el.scrollHeight - el.scrollTop - el.clientHeight >=
+                          100
+                        )
+                          positions.current.set(active, el.scrollTop);
+                        else positions.current.delete(active);
                         nearBottom.current =
                           el.scrollHeight - el.scrollTop - el.clientHeight <
                           100;
@@ -801,6 +824,7 @@ function CompleteProfile({
   const [busy, setBusy] = useState(false);
   return (
     <main className="complete-profile">
+      <Travel />
       <a href="/">
         <img src={site.logo} width="90" height="90" alt="Olimpus Cerimonial" />
       </a>

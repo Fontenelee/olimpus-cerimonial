@@ -1,4 +1,5 @@
 "use client";
+import { Travel } from "@/components/Travel";
 import { useEffect, useState, useRef } from "react";
 import { site, photos } from "@/content/site";
 import { sitePath } from "@/lib/cms-path";
@@ -87,9 +88,11 @@ function Field({
 }
 function Materials({ lesson, course }: { lesson: Lesson; course: string }) {
   const source = (a: Asset) =>
-    a.id.startsWith("blob:")
-      ? a.id
-      : url + "/media?course=" + course + "&id=" + a.id;
+    a.id === "example-video"
+      ? sitePath("/aulas/cortejo.mp4")
+      : a.id.startsWith("blob:")
+        ? a.id
+        : url + "/media?course=" + course + "&id=" + a.id;
   const subtitles = lesson.media.filter((a) => a.type === "text/vtt");
   return (
     <>
@@ -177,6 +180,12 @@ export function Academy({ demo = false }: { demo?: boolean }) {
   const admin = data?.admin || false;
   const [method, setMethod] = useState<Method>("PIX");
   const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [removing, setRemoving] = useState<Course | null>(null);
+  const confirmDelete = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (removing) confirmDelete.current?.showModal();
+  }, [removing]);
   const [expanded, setExpanded] = useState("");
   const [reading, setReading] = useState(false);
   useEffect(() => {
@@ -210,6 +219,13 @@ export function Academy({ demo = false }: { demo?: boolean }) {
                 ? "Cursos"
                 : "Meus cursos",
           );
+        const direct = d.courses.find(
+          (c) =>
+            c.id === params.get("curso") &&
+            c.lessons.length &&
+            (d.admin || c.access),
+        );
+        if (direct && !user && !params.has("pagamentos")) setActive(direct.id);
         if (params.has("pagamentos"))
           setNote(
             "Consulte o status do pedido abaixo. O acesso é liberado após a confirmação do Asaas.",
@@ -261,8 +277,9 @@ export function Academy({ demo = false }: { demo?: boolean }) {
     )
       return false;
     setTab(next);
-    setExpanded("");
-    setSearch("");
+    if (force) {
+      setFilter("all");
+    }
     setReading(false);
     setEdit(null);
     setActive("");
@@ -304,7 +321,7 @@ export function Academy({ demo = false }: { demo?: boolean }) {
     next?: string,
   ) {
     await run(async () => {
-      if (demo) setData((d) => simulate(d!, action, value));
+      if (demo) setData(simulate(data!, action, value));
       else {
         await portalFetch(url, {
           method: "POST",
@@ -322,6 +339,10 @@ export function Academy({ demo = false }: { demo?: boolean }) {
         }
       }
       if (demo && next) navigate(next, true);
+      if (next === "Cursos") {
+        setSearch("");
+        setExpanded("");
+      }
       tell((demo ? "Demonstração · " : "") + success);
     });
   }
@@ -335,13 +356,22 @@ export function Academy({ demo = false }: { demo?: boolean }) {
       </main>
     );
   const list = data.courses.filter((c) => admin || c.published);
+  const bin = data.trash || [];
   const library = list.filter((c) => admin || c.access);
-  const matches = library.filter((c) =>
-    [c.title, c.intro, ...c.lessons.map((l) => l.title)]
-      .join(" ")
-      .toLocaleLowerCase("pt-BR")
-      .includes(search.toLocaleLowerCase("pt-BR").trim()),
-  );
+  const matches = library
+    .filter(
+      (c) =>
+        !admin ||
+        filter === "all" ||
+        (filter === "published" && c.published) ||
+        (filter === "draft" && !c.published),
+    )
+    .filter((c) =>
+      [c.title, c.intro, ...c.lessons.map((l) => l.title)]
+        .join(" ")
+        .toLocaleLowerCase("pt-BR")
+        .includes(search.toLocaleLowerCase("pt-BR").trim()),
+    );
   const cover =
     tab === "Catálogo"
       ? photos.car
@@ -519,12 +549,159 @@ export function Academy({ demo = false }: { demo?: boolean }) {
       </div>
     </form>
   );
+  function removeButton(c: Course) {
+    return (
+      <button
+        type="button"
+        className="ac-remove"
+        onClick={() => setRemoving(c)}
+      >
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          aria-hidden="true"
+        >
+          <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+        </svg>
+        Excluir curso
+      </button>
+    );
+  }
+  const blocked =
+    removing &&
+    data.orders.some(
+      (o) =>
+        o.courseIds.includes(removing.id) &&
+        !o.revoked &&
+        ["pending", "approved", "in_mediation"].includes(o.status),
+    );
+  const affected = removing
+    ? data.offers.filter((o) => o.courses.includes(removing.id))
+    : [];
+  const screen = JSON.stringify([
+    admin,
+    tab,
+    active,
+    index,
+    edit?.version === 0 ? "new" : edit?.id,
+    offer?.version === 0 ? "new" : offer?.id,
+    buy?.id,
+    filter,
+    reading,
+  ]);
+  function restore(point: string) {
+    const [wasAdmin, section, id, at, edited, offered, purchase, status, read] =
+      JSON.parse(point);
+    if (wasAdmin !== admin) {
+      if (!demo) return;
+      setData((d) => d && { ...d, admin: wasAdmin });
+    }
+    if (!(wasAdmin ? adminTabs : studentTabs).includes(section)) return;
+    navigate(section, true);
+    setFilter(status);
+    const c = data!.courses.find((item) => item.id === id);
+    if (c && c.lessons.length && (wasAdmin || c.access)) {
+      setActive(c.id);
+      setIndex(Math.min(at, c.lessons.length - 1));
+      setReading(read);
+    }
+    if (edited && wasAdmin) {
+      const course = data!.courses.find((item) => item.id === edited);
+      if (course) setEdit(course);
+      else if (edited === "new") setEdit(emptyCourse());
+    }
+    if (offered && wasAdmin) {
+      const o = data!.offers.find((item) => item.id === offered);
+      if (o || offered === "new") {
+        setOffer(o || emptyOffer());
+        setPrice(o ? (o.price / 100).toFixed(2).replace(".", ",") : "");
+      }
+    }
+    if (purchase && !wasAdmin)
+      setBuy(data!.offers.find((o) => o.id === purchase && o.active) || null);
+  }
   return (
     <div className="ac-shell">
+      {removing && (
+        <dialog
+          className="ac-delete-dialog"
+          ref={confirmDelete}
+          aria-labelledby="delete-name"
+          aria-describedby="delete-info"
+          onClose={() => setRemoving(null)}
+        >
+          <h2 id="delete-name">
+            {blocked ? "Curso em uso" : "Excluir curso?"}
+          </h2>
+          <p>
+            <strong>{removing.title}</strong>
+          </p>
+          <p id="delete-info">
+            {blocked
+              ? "Há alunos com acesso ou pedidos em andamento. Confira a aba Pagamentos antes de excluir."
+              : "O curso e seus tópicos vão para a lixeira. Você pode restaurá-lo como rascunho."}
+          </p>
+          {!blocked && !!affected.length && (
+            <p>
+              Estas ofertas ficarão pausadas até você reativá-las após a
+              restauração. {affected.map((o) => o.title).join(", ")}.
+            </p>
+          )}
+          <div className="ac-flex">
+            <button
+              type="button"
+              onClick={() => confirmDelete.current?.close()}
+            >
+              {blocked ? "Fechar" : "Cancelar"}
+            </button>
+            {!blocked && (
+              <button
+                type="button"
+                className="ac-confirm"
+                onClick={() => {
+                  confirmDelete.current?.close();
+                  void save(
+                    "deleteCourse",
+                    { courseId: removing.id, version: removing.version },
+                    "Curso movido para a lixeira.",
+                    "Cursos",
+                  );
+                }}
+              >
+                Mover para a lixeira
+              </button>
+            )}
+          </div>
+        </dialog>
+      )}
       <header className="ac-top">
         <a href={sitePath("/")}>
           <img src={site.logo} width="72" height="72" alt="Olimpus · início" />
         </a>
+        <Travel
+          view={screen}
+          restore={restore}
+          busy={busy}
+          fallback={demo ? sitePath("/") : "/area/"}
+          previous={current ? () => navigate(tab, true) : undefined}
+          guard={() =>
+            !dirty || confirm("Descartar as alterações ainda não salvas?")
+          }
+          next={
+            current && index + 1 < current.count
+              ? () => {
+                  setIndex(index + 1);
+                  setMessage("");
+                  setAsking("");
+                  focusTopic();
+                }
+              : undefined
+          }
+        />
         <strong>
           {admin ? "Administração de cursos" : "Biblioteca Olimpus"}
         </strong>
@@ -719,8 +896,32 @@ export function Academy({ demo = false }: { demo?: boolean }) {
                 value={edit.intro}
                 on={(intro) => setEdit({ ...edit, intro })}
               />
+              {topics.length > 1 && (
+                <div className="ac-chapters">
+                  <strong>Ir para o tópico</strong>
+                  {topics.map((l, i) => (
+                    <button
+                      key={l.id}
+                      type="button"
+                      onClick={() => {
+                        const el = document.getElementById("topic-" + i);
+                        el?.focus({ preventScroll: true });
+                        el?.scrollIntoView({ block: "start" });
+                      }}
+                    >
+                      {String(i + 1).padStart(2, "0")} ·{" "}
+                      {l.title || "Sem título"}
+                    </button>
+                  ))}
+                </div>
+              )}
               {topics.map((l, i) => (
-                <section className="ac-topic" key={l.id}>
+                <section
+                  id={"topic-" + i}
+                  tabIndex={-1}
+                  className="ac-topic"
+                  key={l.id}
+                >
                   <div className="ac-flex">
                     <h2>Tópico {i + 1}</h2>
                     <button
@@ -875,6 +1076,7 @@ export function Academy({ demo = false }: { demo?: boolean }) {
               <button className="ink">
                 {edit.published ? "Salvar e publicar" : "Salvar rascunho"}
               </button>
+              {!!edit.version && removeButton(edit)}
             </form>
           ) : current && lesson ? (
             <div className="ac-reader">
@@ -1003,6 +1205,9 @@ export function Academy({ demo = false }: { demo?: boolean }) {
                       focusTopic();
                     }}
                   >
+                    <span className="ol-prev-icon">
+                      <Mark />
+                    </span>{" "}
                     Tópico anterior
                   </button>
                 )}
@@ -1024,6 +1229,9 @@ export function Academy({ demo = false }: { demo?: boolean }) {
                 )}
                 {index + 1 === current.count && (
                   <button className="ac-next" onClick={() => navigate(tab)}>
+                    <span className="ol-prev-icon">
+                      <Mark />
+                    </span>{" "}
                     Voltar a {tab.toLowerCase()}
                   </button>
                 )}
@@ -1077,7 +1285,8 @@ export function Academy({ demo = false }: { demo?: boolean }) {
             </form>
           ) : tab === "Cursos" || tab === "Meus cursos" ? (
             <>
-              {library.length > 1 && (
+              {(library.length > 1 ||
+                (admin && (!!library.length || !!bin.length))) && (
                 <div className="ac-search">
                   <label>
                     Buscar por curso ou tópico
@@ -1088,18 +1297,78 @@ export function Academy({ demo = false }: { demo?: boolean }) {
                       placeholder="O que você quer encontrar?"
                     />
                   </label>
-                  <small aria-live="polite">
-                    {matches.length} de {library.length} cursos
-                  </small>
+                  {admin && (
+                    <label className="ac-filter">
+                      Mostrar
+                      <select
+                        value={filter}
+                        onChange={(e) => setFilter(e.target.value)}
+                      >
+                        <option value="all">Todos os cursos</option>
+                        <option value="published">Publicados</option>
+                        <option value="draft">Rascunhos</option>
+                        <option value="trash">Lixeira ({bin.length})</option>
+                      </select>
+                    </label>
+                  )}
+                  {filter !== "trash" && (
+                    <small aria-live="polite">
+                      {matches.length} de {library.length}{" "}
+                      {library.length === 1 ? "curso" : "cursos"}
+                    </small>
+                  )}
                 </div>
               )}
-              {matches.length === 0 && library.length > 0 && (
-                <p>
-                  Nenhum curso encontrado.{" "}
-                  <button onClick={() => setSearch("")}>Limpar busca</button>
-                </p>
+              {admin && filter === "trash" && (
+                <>
+                  {!bin.length && <p>A lixeira está vazia.</p>}
+                  {bin
+                    .filter((c) =>
+                      c.title
+                        .toLocaleLowerCase("pt-BR")
+                        .includes(search.toLocaleLowerCase("pt-BR").trim()),
+                    )
+                    .map((c) => (
+                      <section key={c.id} className="ac-row">
+                        <div>
+                          <h2>{c.title}</h2>
+                          <small>
+                            Na lixeira · {c.count}{" "}
+                            {c.count === 1 ? "tópico" : "tópicos"}
+                          </small>
+                        </div>
+                        <button
+                          onClick={() =>
+                            void save(
+                              "restoreCourse",
+                              { courseId: c.id, version: c.version },
+                              "Curso restaurado como rascunho. As ofertas continuam pausadas.",
+                              "Cursos",
+                            )
+                          }
+                        >
+                          Restaurar curso
+                        </button>
+                      </section>
+                    ))}
+                </>
               )}
-              {!library.length && (
+              {filter !== "trash" &&
+                matches.length === 0 &&
+                library.length > 0 && (
+                  <p>
+                    Nenhum curso encontrado.{" "}
+                    <button
+                      onClick={() => {
+                        setSearch("");
+                        setFilter("all");
+                      }}
+                    >
+                      Limpar busca
+                    </button>
+                  </p>
+                )}
+              {filter !== "trash" && !library.length && (
                 <section className="ac-empty">
                   <h2>
                     {admin
@@ -1183,6 +1452,7 @@ export function Academy({ demo = false }: { demo?: boolean }) {
                         {expanded === c.id ? "Ocultar tópicos" : "Ver tópicos"}
                       </button>
                     )}
+                    {admin && removeButton(c)}
                   </div>
                   {expanded === c.id && (
                     <div className="ac-outline">
@@ -1280,6 +1550,8 @@ export function Academy({ demo = false }: { demo?: boolean }) {
                         o.courses.every((id) => list.some((c) => c.id === id))),
                   ) && <p>Ainda não há ofertas disponíveis.</p>}
                   {data.offers.map((o) => {
+                    if (o.courses.some((id) => bin.some((c) => c.id === id)))
+                      return null;
                     const courses = o.courses.map((id) =>
                       list.find((c) => c.id === id),
                     );

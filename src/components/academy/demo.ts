@@ -1,3 +1,4 @@
+import { exampleCourse } from "@/lib/example-course";
 import type { AcademyData, Course, Offer, Order } from "@/lib/academy";
 const example = (
   id: string,
@@ -68,7 +69,15 @@ export function sample(): AcademyData {
       { id: "aluna", name: "Marina · exemplo", email: "marina@example.test" },
     ],
     online: false,
-    courses: [a, b],
+    courses: [
+      a,
+      b,
+      exampleCourse({
+        id: "example-video",
+        name: "Como coordenar as entradas",
+        type: "video/mp4",
+      }),
+    ],
     offers: [
       {
         id: "individual",
@@ -108,7 +117,22 @@ export function simulate(
   value: Record<string, unknown>,
 ) {
   const d = structuredClone(current);
-  if (action === "course") {
+  if (action === "deleteCourse") {
+    const c = d.courses.find((c) => c.id === value.courseId)!;
+    c.version++;
+    c.published = false;
+    d.trash = [c, ...(d.trash || [])];
+    d.courses = d.courses.filter((item) => item.id !== c.id);
+    for (const o of d.offers)
+      if (o.courses.includes(c.id)) {
+        o.active = false;
+        o.version++;
+      }
+  } else if (action === "restoreCourse") {
+    const c = d.trash!.find((c) => c.id === value.courseId)! as Course;
+    d.courses.unshift({ ...c, version: c.version + 1 });
+    d.trash = d.trash!.filter((item) => item.id !== c.id);
+  } else if (action === "course") {
     const c = value.course as Course;
     d.courses = [
       { ...c, count: c.lessons.length, version: c.version + 1 },

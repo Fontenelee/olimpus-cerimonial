@@ -6,6 +6,16 @@ Versão 2.4 de 22 de dezembro de 2026
 
 Abra a [biblioteca de demonstração](https://fontenelee.github.io/olimpus-cerimonial/cursos-demonstracao/) ou o [painel de cursos de demonstração](https://fontenelee.github.io/olimpus-cerimonial/cursos-demonstracao/?admin=1). Alterne entre a administração e a aluna na mesma aba. A conta e os preços são fictícios. Ao atualizar a página, você volta ao exemplo inicial. As simulações não criam cobranças nem enviam mensagens. Use apenas materiais de teste.
 
+## Usar as setas e testar o curso
+
+Use as setas de **Voltar** e **Avançar** na barra superior para percorrer as telas visitadas. Em aulas, você também pode selecionar um tópico pelo índice e usar **Próximo tópico**. No editor, os atalhos do índice levam aos campos de cada tópico. Salve o rascunho antes de sair da edição.
+
+Em **Gerenciar cursos**, use **Mostrar** para filtrar publicados, rascunhos ou lixeira. Procure **O cortejo de casamento** e escolha **Visualizar**. A primeira aula contém uma animação original de 36 segundos sem áudio. Os quatro tópicos são exemplos editáveis. O exemplo fica como rascunho e não gera cobranças. Em uma nova instalação local com administrador, use `node scripts/example-course.mjs` para instalar a cópia inicial. O exemplo da demonstração pública é independente do banco local.
+
+Para excluir, use **Excluir curso** na lista ou no editor, confira o nome e confirme em **Mover para a lixeira**. **Cancelar** mantém o curso intacto. O sistema bloqueia a exclusão enquanto houver alunos com acesso ou pedidos pendentes ou em análise. Confira esses vínculos em **Pagamentos**.
+
+A lixeira preserva o material e o histórico. As ofertas com o curso ficam ocultas e pausadas. Para recuperar o conteúdo, selecione **Mostrar → Lixeira → Restaurar curso**. Revise o rascunho antes de publicar e reative as ofertas desejadas.
+
 ## Navegar e pagar
 
 Em **Meus cursos**, escolha **Ver tópicos** para ir direto à aula desejada. Com mais de um curso na biblioteca, a busca inclui títulos de tópicos. O **Modo leitura** recolhe o índice. Use **Mostrar índice** para voltar à navegação.

@@ -1,4 +1,5 @@
 "use client";
+import { Travel } from "@/components/Travel";
 import { useEffect, useRef, useState } from "react";
 import { navigation, site } from "@/content/site";
 import { Arrow } from "./Icons";
@@ -6,11 +7,13 @@ export function Header() {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  const [onHome, setOnHome] = useState(false);
   const [active, setActive] = useState("inicio");
   useEffect(() => {
     const sections = navigation
       .map(([id]) => document.getElementById(id))
       .filter((el): el is HTMLElement => !!el);
+    setOnHome(!!sections.length);
     const observer = new IntersectionObserver(
       (entries) => {
         for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
@@ -58,6 +61,10 @@ export function Header() {
               alt="Olimpus Cerimonial"
             />
           </a>
+          <Travel
+            sections={onHome ? navigation.map(([id]) => id) : undefined}
+            active={active}
+          />
           <nav className="desktop-nav" aria-label="Navegação principal">
             {navigation.map(([id, label]) => (
               <a

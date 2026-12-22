@@ -1,13 +1,20 @@
 "use client";
+import { Travel } from "@/components/Travel";
 import { site, photos } from "@/content/site";
 import { useEffect, useRef } from "react";
 import { PortalIcon } from "./PortalIcons";
 
 export function AuthFrame({
   children,
+  back,
+  forward,
+  busy,
   mode,
   onClose,
 }: {
+  back?: () => void;
+  forward?: () => void;
+  busy?: boolean;
   children: React.ReactNode;
   mode: string;
   onClose?: () => void;
@@ -71,6 +78,12 @@ export function AuthFrame({
         }}
       >
         <div className="auth-dialog-tools">
+          <Travel
+            isolated={!!onClose || !!back || !!forward}
+            previous={back || onClose}
+            next={forward}
+            busy={busy}
+          />
           <button
             type="button"
             className="auth-close"

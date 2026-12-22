@@ -1113,3 +1113,37 @@
     }
   }
 }
+.ac-shell .ac-remove {color:#8a322e;border:1px solid transparent;gap:9px;}
+.ac-shell .ac-remove:hover:enabled,.ac-shell .ac-confirm {color:white;background:#7c302a;border-color:#7c302a}
+.ac-delete-dialog {margin:auto; width:min(440px,calc(100% - 32px));padding:clamp(22px,4vw,34px);border:0;border-radius:15px;background:var(--light);color:var(--ink);overflow-wrap:anywhere}
+.ac-delete-dialog::backdrop {background:rgba(10,10,12,.59);backdrop-filter:blur(5px)}
+.ac-delete-dialog h2 {font:500 35px/1.05 var(--serif)}
+.ac-delete-dialog p {margin-top:14px;line-height:1.6}
+.ac-delete-dialog .ac-flex {margin-top:23px;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.ac-search label.ac-filter{flex:0 1 215px}
+.ac-shell .ac-filter select{width:100%;min-height:47px}
+.ac-topic{scroll-margin-top:25px}
+.ac-chapters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 20px}
+.ac-chapters strong{margin-right:10px;font-size:14px}
+.ac-shell .ac-chapters button{max-width:100%;text-align:left;overflow-wrap:anywhere;padding:8px 13px}
+.ac-shell .ac-reader article>p{white-space:pre-line}
+.ac-course .ac-flex{gap:8px}
+.ac-shell .ac-reader article video {width:100%;height:auto;background:#16191b;border-radius:8px}
+@media(max-width:740px){
+ .ac-top{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;padding-block:6px 12px}
+ .ac-top .ol-travel{justify-self:start}
+ .ac-top strong {grid-column:1/-1;grid-row:2;font-size:22px}
+ .ac-top img{height:48px;width:48px}
+ .ac-shell .ac-search{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
+ .ac-shell .ac-search label:first-child{grid-column:1/-1}
+ .ac-shell .ac-search small{font-size:12px}
+ .ac-shell .ac-course .ac-flex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ .ac-shell .ac-course .ac-flex button{padding:10px 5px;font-size:13px;gap:5px}
+ .ac-delete-dialog .ac-flex button{flex:1 1 auto}
+}
+.ac-shell .ac-top {position:sticky;top:0;z-index:12}
+.ac-shell :is(#ac-lesson,.ac-topic,.ac-ok,.ac-error,.ac-question,button,input,textarea,select){scroll-margin-top:110px}
+@media(min-width:761px){
+.ac-reader aside{top:96px;max-height:calc(100svh - 115px)}
+}
+@media(max-height:510px){.ac-shell .ac-top{position:relative}}

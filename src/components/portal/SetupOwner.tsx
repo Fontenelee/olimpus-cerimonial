@@ -1,4 +1,5 @@
 "use client";
+import { Travel } from "@/components/Travel";
 import { useState } from "react";
 import { portalFetch } from "@/lib/portal-client";
 export function SetupOwner({ name }: { name: string }) {
@@ -7,6 +8,7 @@ export function SetupOwner({ name }: { name: string }) {
   return (
     <main className="setup-owner">
       <a href="/">Olimpus Cerimonial</a>
+      <Travel fallback="/area/" />
       <h1>Seu atendimento começa aqui.</h1>
       <p>
         {name}, sua conta será a administradora. Você poderá acompanhar as

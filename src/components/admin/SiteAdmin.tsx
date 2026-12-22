@@ -1,4 +1,5 @@
 "use client";
+import { Travel } from "@/components/Travel";
 import { useEffect, useId, useRef, useState } from "react";
 import { content as initial } from "@/content/site";
 import { sitePath } from "@/lib/cms-path";
@@ -622,6 +623,20 @@ export function SiteAdmin() {
           />
           <span>Administração do site</span>
         </a>
+        <Travel
+          busy={!!busy}
+          view={
+            snapshot ? JSON.stringify([section, preview, pageIndex]) : undefined
+          }
+          restore={(point) => {
+            const [id, show, index] = JSON.parse(point);
+            if (!sections.some(([key]) => key === id)) return;
+            setSection(id);
+            setPreview(show);
+            setPageIndex(Math.min(index, Math.max(0, draft.pages.length - 1)));
+            if (id === "history") void loadHistory();
+          }}
+        />
         <div>
           <a href={publishedUrl} target="_blank" rel="noopener noreferrer">
             Ver site publicado <Icon kind="external" />

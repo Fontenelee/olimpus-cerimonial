@@ -1,3 +1,4 @@
+import { Travel } from "@/components/Travel";
 import type { Metadata } from "next";
 import { content, site } from "@/content/site";
 export const metadata: Metadata = {
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
 export default function Privacy() {
   return (
     <main className="privacy-page container">
+      <Travel />
       <a className="text-link" href="/">
         Voltar ao site
       </a>

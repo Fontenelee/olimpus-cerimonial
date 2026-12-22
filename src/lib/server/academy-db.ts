@@ -4,6 +4,9 @@ export function initializeAcademy(db: DatabaseSync) {
 CREATE TABLE IF NOT EXISTS course (
  id TEXT PRIMARY KEY, title TEXT NOT NULL, intro TEXT NOT NULL, published INTEGER NOT NULL, version INTEGER NOT NULL, lessons TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS course_trash (
+ courseId TEXT PRIMARY KEY REFERENCES course(id), removed INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS course_asset (
  id TEXT PRIMARY KEY, type TEXT NOT NULL, name TEXT NOT NULL, owner TEXT NOT NULL, created INTEGER NOT NULL
 );

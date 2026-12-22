@@ -176,6 +176,9 @@ try {
   await post(other, grant, 403);
   await post(admin, grant);
   await post(admin, grant);
+  const removal = { action: "deleteCourse", courseId: course.id, version: 1 };
+  await post(lead, removal, 403);
+  await post(admin, removal, 409);
   let d = await info(lead);
   assert.equal(d.orders.length, 1);
   assert.equal(d.orders[0].note, undefined);
@@ -233,6 +236,35 @@ try {
   assert.equal((await info(lead)).courses[0].lessons.length, 0);
   assert.equal((await lead.get(media)).status(), 403);
   console.log("PASS progresso, dúvida no atendimento privado, revogação");
+  await post(admin, { ...removal, version: 99 }, 409);
+  await post(admin, removal);
+  const deleted = await info(admin);
+  assert.equal(
+    deleted.courses.some((c) => c.id === course.id),
+    false,
+  );
+  assert.equal(deleted.trash[0].id, course.id);
+  assert.equal(deleted.offers.length, 0);
+  assert.equal(deleted.orders.length, 1);
+  assert.equal((await info(lead)).trash, undefined);
+  await post(
+    admin,
+    { action: "course", course: { ...course, version: 2 } },
+    409,
+  );
+  await post(lead, { ...removal, action: "restoreCourse", version: 2 }, 403);
+  await post(admin, { ...removal, action: "restoreCourse", version: 2 });
+  const restored = await info(admin);
+  assert.equal(restored.trash.length, 0);
+  assert.equal(restored.offers[0].active, false);
+  assert.equal(
+    restored.courses.find((c) => c.id === course.id).published,
+    false,
+  );
+  assert.equal((await admin.get(media)).status(), 200);
+  console.log(
+    "PASS exclusão protegida, lixeira, oferta pausada, histórico e restauração.",
+  );
   const dest = process.env.DEMO_URL || base + "/cursos-demonstracao/";
   await page.goto(dest);
   await page.getByText("Os primeiros passos").first().waitFor();
@@ -261,6 +293,12 @@ try {
     await page.locator("#ac-lesson").innerText(),
     /mapa de convidados/,
   );
+  await btn("Voltar no histórico");
+  await page
+    .getByRole("heading", { name: "O que é essencial para vocês?" })
+    .waitFor();
+  await btn("Avançar no histórico");
+  await page.getByRole("heading", { name: "Um mapa de convidados" }).waitFor();
   await btn("Catálogo");
   await shot("catalog");
   await btn("Simular compra");
@@ -336,6 +374,40 @@ try {
   await page.getByRole("button", { name: "Criar curso" }).waitFor();
   assert.ok(
     await page.locator(".ac-top img").evaluate((el) => el.naturalWidth > 0),
+  );
+  const row = page
+    .locator(".ac-course")
+    .filter({ hasText: "O cortejo de casamento" });
+  await row.scrollIntoViewIfNeeded();
+  await shot("draft-mobile");
+  await row.getByRole("button", { name: "Visualizar" }).click();
+  const movie = page.locator("video");
+  await movie.waitFor();
+  await movie.evaluate(async (v) => {
+    v.muted = true;
+    await v.play();
+    v.currentTime = 21;
+  });
+  await page.waitForFunction(
+    () => document.querySelector("video")?.readyState >= 2,
+  );
+  assert.equal(Math.round(await movie.evaluate((v) => v.duration)), 36);
+  await movie.scrollIntoViewIfNeeded();
+  await shot("movie-mobile");
+  await btn("Voltar no histórico");
+  await row.waitFor();
+  await row.getByRole("button", { name: "Excluir curso" }).click();
+  await shot("delete-mobile");
+  await btn("Cancelar");
+  await row.getByRole("button", { name: "Excluir curso" }).click();
+  await btn("Mover para a lixeira");
+  await page.getByText(/movido para a lixeira/).waitFor();
+  await page.getByLabel("Mostrar").selectOption("trash");
+  await btn("Restaurar curso");
+  await row.waitFor();
+  assert.deepEqual(report.runtimeErrors, []);
+  console.log(
+    "PASS histórico da aula, vídeo de exemplo, cancelar, excluir e restaurar.",
   );
   console.log(
     "PASS demonstração, compra, edição, liberação particular, celular e painel direto",

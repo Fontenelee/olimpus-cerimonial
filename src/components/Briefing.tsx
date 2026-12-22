@@ -388,7 +388,7 @@ export function Briefing() {
                   className="back-button"
                   onClick={() => go(step - 1)}
                 >
-                  Voltar
+                  <span className="ol-prev-icon"><Arrow /></span> Voltar
                 </button>
               )}
               {!ready && (

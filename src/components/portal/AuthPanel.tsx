@@ -27,9 +27,20 @@ export function AuthPanel({
   preview = false,
 }: Props) {
   const [mode, setMode] = useState(initialMode);
+  const [steps, setSteps] = useState([initialMode]);
+  const [cursor, setCursor] = useState(0);
+  function moveTo(index: number) {
+    setMode(steps[index]);
+    setCursor(index);
+    setError("");
+    setSuccess("");
+    setShow(false);
+  }
   const portal = preview ? process.env.NEXT_PUBLIC_PORTAL_URL : undefined;
   function navigate(event: React.MouseEvent, next: Props["mode"]) {
     event.preventDefault();
+    setSteps([...steps.slice(0, cursor + 1), next]);
+    setCursor(cursor + 1);
     setMode(next);
     setError("");
     setSuccess("");
@@ -148,7 +159,13 @@ export function AuthPanel({
     }
   }
   return (
-    <AuthFrame mode={mode} onClose={onClose}>
+    <AuthFrame
+      mode={mode}
+      onClose={onClose}
+      back={cursor > 0 ? () => moveTo(cursor - 1) : undefined}
+      forward={cursor < steps.length - 1 ? () => moveTo(cursor + 1) : undefined}
+      busy={busy}
+    >
       <div className="auth-page">
         <div className="auth-main">
           <img

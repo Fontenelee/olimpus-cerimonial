@@ -1878,3 +1878,53 @@ textarea {
 }
 
 .footer-contact-details{display:flex;flex-wrap:wrap;gap:20px;padding:16px 0;color:var(--muted-dark);font-size:14px}.footer-bottom nav{flex-wrap:wrap}.content-page{padding:140px 24px 80px;max-width:900px;margin:auto}.content-page h1{margin:24px 0}.content-page>p{margin:22px 0;white-space:pre-wrap;overflow-wrap:anywhere}.content-page>img{width:100%;max-height:640px;object-fit:contain;margin:28px 0}.content-page .content-description{font-size:19px;color:var(--muted)}
+/* Navigation shared by public pages and the portal */
+.ol-travel {
+  display:inline-flex; align-items:center; flex:none; vertical-align:middle;
+  border:1px solid color-mix(in srgb,currentColor 25%,transparent);
+  border-radius:8px; overflow:hidden; color:inherit; isolation:isolate;
+}
+body .ol-travel.ol-travel button[type=button] {
+  display:grid;place-items:center; background:transparent; color:inherit; cursor:pointer;
+  width:42px; height:42px; min-width:0;min-height:0; margin:0; padding:0; border:0;
+  border-radius:0; transition:background .16s;
+}
+body .ol-travel.ol-travel button[type=button]:disabled{cursor:default;opacity:.36}
+body .ol-travel.ol-travel button[type=button]:enabled:hover{background:color-mix(in srgb,currentColor 13%,transparent)}
+body .ol-travel.ol-travel button[type=button]:focus-visible{outline:2px solid currentColor; outline-offset:-4px}
+.ol-travel svg{width:20px;height:20px;flex:none}
+.ol-prev-icon{display:inline-flex;transform:rotate(180deg);margin-right:8px;vertical-align:middle}
+body .auth-dialog-tools .ol-travel {position:absolute;left:10px;top:10px;color:#faf8f4;background:rgba(18,18,20,.72)}
+body .portal-rail{overflow-y:auto}
+.portal-rail .ol-travel{align-self:flex-start}
+.portal-rail .ol-travel + nav {margin-top:14px}
+.privacy-page .ol-travel{margin-right:16px}
+.complete-profile .ol-travel,.setup-owner .ol-travel{margin:0 16px 10px 0}
+body .cms-header,body .cms-header>div{flex-wrap:wrap}
+body .cms-header .ol-travel{margin-right:auto}
+@media(max-width:1320px) and (min-width:1100px){
+.header-inner{width:calc(100% - 36px);gap:12px}
+.header .desktop-nav{gap:15px}
+.header .desktop-nav a{font-size:12px}
+}
+@media(max-width:1199px){
+ .portal-rail .ol-travel {flex-direction:column;align-self:center}
+}
+@media(max-width:520px){
+ .header-inner{width:calc(100% - 22px);gap:6px}
+ .header-inner .brand img{width:56px;height:62px}
+ .header-inner .header-cta{margin-inline:auto;max-width:110px;line-height:1.45;white-space:normal;text-align:center;justify-content:center}
+ .header-inner .header-cta svg{display:none}
+ .header-inner .menu-toggle{flex-shrink:0}
+ body .cms-header .ol-travel{margin-right:0}
+}
+@media(max-width:359px){
+ .header-inner .header-cta{max-width:80px;font-size:10px}
+ body .ol-travel.ol-travel button[type=button]{width:38px}
+}
+.conversation-header>.ol-travel{display:none}
+@media(max-width:767px){
+ .conversation-header>.ol-travel{display:inline-flex}
+ .conversation-header .person-avatar{display:none}
+ .conversation-header>div{overflow-wrap:anywhere;min-width:0}
+}
