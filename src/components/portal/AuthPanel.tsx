@@ -44,6 +44,10 @@ export function AuthPanel({
     setError("");
     setSuccess("");
     const fields = new FormData(e.currentTarget);
+    const destination =
+      new URLSearchParams(location.search).get("destino") === "cursos"
+        ? "/area/cursos/"
+        : "/area/";
     const value = (key: string) => String(fields.get(key) || "");
     setBusy(true);
     try {
@@ -63,10 +67,12 @@ export function AuthPanel({
           ...registration,
           contactPhone: phone,
           username: normalizePhone(data.phone),
-          callbackURL: "/area/",
+          callbackURL: destination,
         });
         if (local || response.token) {
-          location.assign(mode === "setup" ? "/configurar-equipe/" : "/area/");
+          location.assign(
+            mode === "setup" ? "/configurar-equipe/" : destination,
+          );
         } else
           setSuccess(
             "Conta criada. Confira seu e-mail para confirmar o acesso.",
@@ -83,7 +89,7 @@ export function AuthPanel({
                 rememberMe: true,
               },
         );
-        location.assign("/area/");
+        location.assign(destination);
       } else if (mode === "recover") {
         await authRequest("request-password-reset", {
           email: value("email"),
@@ -123,7 +129,10 @@ export function AuthPanel({
     try {
       const data = await authRequest("sign-in/social", {
         provider: "google",
-        callbackURL: "/area/",
+        callbackURL:
+          new URLSearchParams(location.search).get("destino") === "cursos"
+            ? "/area/cursos/"
+            : "/area/",
         errorCallbackURL: "/entrar/?erro=google",
       });
       if (typeof data.url === "string") location.assign(data.url);

@@ -1,0 +1,41 @@
+# Cursos e pagamentos da Olimpus
+
+Versão 2.3 de 22 de dezembro de 2026
+
+## Experimentar no GitHub
+
+Abra a [biblioteca de demonstração](https://fontenelee.github.io/olimpus-cerimonial/cursos-demonstracao/) ou o [painel de cursos de demonstração](https://fontenelee.github.io/olimpus-cerimonial/cursos-demonstracao/?admin=1). Alterne entre a administração e a aluna na mesma aba. A conta e os preços são fictícios. Ao atualizar a página, você volta ao exemplo inicial. As simulações não criam cobranças nem enviam mensagens. Use apenas materiais de teste.
+
+## Usar no computador
+
+1. No projeto completo com Node.js 24, instale as dependências com `npm ci` na primeira vez. Execute `npm run configurar:local` apenas na instalação inicial. Execute `npm run build` e depois `npm run preview`. Para reabrir após desligar o computador, execute apenas `npm run preview` na mesma pasta.
+2. Na primeira vez, abra [Configurar equipe](http://127.0.0.1:3000/configurar-equipe) para criar a administração local. Depois, entre com a conta administradora em [Cursos](http://127.0.0.1:3000/area/cursos). A chave de edição do GitHub não concede acesso a contas ou aulas.
+3. Para testar como cliente, use outro perfil do navegador e faça o cadastro. Complete telefone e CPF. O cadastro local fica neste computador. Para receber acessos de clientes pela internet, instale a versão completa em um servidor com HTTPS e disco persistente. Na hospedagem siga HOSPEDAGEM.md para criar a primeira administração.
+
+## Criar o conteúdo e vender
+
+1. Em **Cursos**, clique em **Criar curso**. Dê um nome e escreva uma apresentação curta. Títulos e apresentações entram no catálogo quando houver uma oferta ativa. Mantenha o conteúdo exclusivo dentro dos tópicos.
+2. Adicione tópicos com explicações, links HTTPS, imagens JPG, PNG ou WebP até 12 MB, vídeos MP4 ou WebM até 300 MB e legendas WebVTT até 1 MB. Envie um arquivo por vez. A descrição vale para o conjunto de mídias do tópico. As faixas VTT aparecem nos vídeos desse tópico. Para legendas diferentes, crie um tópico para cada vídeo.
+3. Salve o rascunho e confira em **Visualizar**. Marque **Publicar para clientes com acesso** e salve. Despublicar interrompe o acesso de todos até a republicação.
+4. Em **Ofertas**, selecione um curso para venda avulsa ou vários para um pacote. Defina o preço total e ative a oferta. Valor zero indica que o pagamento será combinado em particular. Desativar a oferta preserva os acessos anteriores. Alterar a composição também preserva os cursos de pedidos já feitos.
+5. Para fechar por fora, abra a conversa e clique em **Liberar cursos para este cliente** ou procure a pessoa em **Liberar acesso**. Confira o nome e o e-mail. Escolha a oferta ou marque os cursos. Se recebeu em particular, marque **Já recebi o pagamento por fora** e registre o valor efetivamente recebido. Sem essa opção, o acesso fica registrado como parte do contrato ou cortesia. A observação é interna. Confirme a liberação.
+6. Em **Pagamentos**, acompanhe os pedidos. Revogar retira o acesso associado àquele pedido. Outros pedidos válidos continuam dando acesso. Revogar não devolve dinheiro. Confira estornos e contestações também na conta do Asaas.
+7. O aluno abre **Meus cursos**, marca os tópicos concluídos e retoma do primeiro pendente. **Tirar dúvida** envia uma mensagem com curso e tópico à conversa privada da equipe. A resposta fica em **Conversas**.
+
+## Ativar Asaas na hospedagem completa
+
+O checkout hospedado foi preparado para pagamento único por Pix ou cartão de crédito. A integração foi testada com respostas simuladas localmente. Falta validar com uma conta no ambiente de testes do Asaas antes de ativar cobranças.
+
+1. Use um servidor Node.js 24 com HTTPS e uma única instância. Use bancos e pastas de dados distintos para testes e produção. Defina `OLIMPUS_LOCAL_MODE=false`, `BETTER_AUTH_URL` com a origem pública HTTPS, o envio de e-mail e os demais segredos de HOSPEDAGEM.md. Ajuste o limite de envio e o tempo de conexão do servidor para os vídeos.
+2. No servidor de teste, defina `ASAAS_ENV=sandbox`, `ASAAS_API_KEY` com a chave da conta de testes e `ASAAS_WEBHOOK_TOKEN` com um segredo aleatório único de pelo menos 32 caracteres. Guarde os valores no painel de variáveis privadas da hospedagem. Nunca coloque chaves no GitHub, conteúdo público, conversa ou navegador. Reinicie o serviço.
+3. No Asaas, configure o webhook HTTPS em `https://SEU-DOMINIO/api/payments/asaas` com o mesmo token de autenticação. Habilite os eventos `CHECKOUT_PAID`, `CHECKOUT_EXPIRED`, `CHECKOUT_CANCELED`, `PAYMENT_REFUNDED`, `PAYMENT_PARTIALLY_REFUNDED`, `PAYMENT_REFUND_IN_PROGRESS`, `PAYMENT_CHARGEBACK_REQUESTED` e `PAYMENT_CHARGEBACK_DISPUTE`.
+4. Crie uma oferta e pague no ambiente de testes como cliente. Confira o pedido pendente e a entrega do evento de pagamento, o valor e a concessão apenas ao comprador. A volta do checkout sozinha não libera cursos. Teste também cancelamento, expiração, estorno e falha de entrega. Verifique os registros do Asaas e reenvie eventos com erro. Estornos parciais e contestações vinculados ao pedido suspendem o acesso integral. Se houver reversão a favor da Olimpus, revise o caso e libere manualmente quando cabível.
+5. Depois da validação, configure uma instalação de produção separada, com `ASAAS_ENV=production`, chave e token novos e webhook de produção. Verifique as formas de pagamento habilitadas na sua conta antes de divulgar as vendas.
+
+Consulte a documentação do Asaas sobre [criar o checkout](https://docs.asaas.com/docs/introduction-1), [redirecionar o cliente](https://docs.asaas.com/docs/link-do-checkout-e-redirecionamento-do-cliente), [eventos de checkout](https://docs.asaas.com/docs/eventos-para-checkout) e [eventos de cobrança](https://docs.asaas.com/docs/webhook-para-cobrancas).
+
+## Arquivos e manutenção
+
+O banco SQLite e a pasta `course-media` ficam em `OLIMPUS_DATA_DIR` ou `data`. Faça backup consistente dos dois e preserve as chaves em local seguro. A exportação do projeto não inclui dados, aulas privadas ou chaves. Arquivos retirados de um tópico permanecem no disco para evitar apagar material de outras aulas. Monitore o espaço e remova apenas arquivos sem referências após backup. Links externos seguem as permissões do serviço de destino. Nunca envie arquivos privados para a pasta pública ou para o painel editorial do GitHub.
+
+Após compilar o projeto, os testes automatizados de cursos e da simulação do Asaas são executados com `npm run test:cursos` em um ambiente com Microsoft Edge. Eles criam dados isolados e descartáveis.

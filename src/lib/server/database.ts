@@ -1,4 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
+import { initializeAcademy } from "./academy-db";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 const globalDb = globalThis as typeof globalThis & { olimpusDB?: DatabaseSync };
@@ -17,6 +18,7 @@ export function database() {
   return globalDb.olimpusDB;
 }
 export function initializePortal() {
+  initializeAcademy(database());
   database().exec(`
 CREATE TABLE IF NOT EXISTS conversation (
  id TEXT PRIMARY KEY, ownerId TEXT UNIQUE REFERENCES user(id) ON DELETE CASCADE,

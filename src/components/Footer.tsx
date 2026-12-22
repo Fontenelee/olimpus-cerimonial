@@ -57,6 +57,17 @@ export function Footer() {
               <a href="/#como-funciona">Como funciona</a>
               <a href="/#perguntas-frequentes">Dúvidas frequentes</a>
               <a href="/privacidade/">Privacidade</a>
+              <a
+                href={
+                  process.env.NEXT_PUBLIC_STATIC_EXPORT === "1"
+                    ? "/cursos-demonstracao/"
+                    : "/area/cursos/"
+                }
+              >
+                {process.env.NEXT_PUBLIC_STATIC_EXPORT === "1"
+                  ? "Cursos · demonstração"
+                  : "Cursos"}
+              </a>
               {content.pages
                 .filter((p) => p.published)
                 .map((p) => (

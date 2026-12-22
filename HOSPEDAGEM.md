@@ -1,6 +1,6 @@
 # Hospedar o Olimpus
 
-Atualização 2.2, de 11 de dezembro de 2026: inclui painel administrativo on-line. Veja [PAINEL_ADMINISTRATIVO.md](PAINEL_ADMINISTRATIVO.md). Site: https://fontenelee.github.io/olimpus-cerimonial/ · Painel: https://fontenelee.github.io/olimpus-cerimonial/admin/ · Repositório: https://github.com/Fontenelee/olimpus-cerimonial.
+Atualização 2.3 de 22 de dezembro de 2026. Veja [Cursos e pagamentos](CURSOS.md) e [Painel administrativo](PAINEL_ADMINISTRATIVO.md). A área de cursos usa o login do portal. A [demonstração no GitHub](https://fontenelee.github.io/olimpus-cerimonial/cursos-demonstracao/) usa dados fictícios.
 
 O painel edita conteúdo, fotos, contatos e páginas por conexão autorizada ao GitHub. Funciona no GitHub Pages; login/chat dos clientes continuam dependendo de Node. Os ZIPs entregues são cópias desta versão. Depois de editar pelo painel, obtenha a versão atualizada no repositório antes de gerar novas cópias para outra hospedagem.
 
@@ -9,10 +9,10 @@ O painel edita conteúdo, fotos, contatos e páginas por conexão autorizada ao 
 | Pacote | Destino | Login e chat |
 |---|---|---|
 | `olimpus-hospedagem-completa.zip` | Hospedagem Node.js 24, VPS ou Docker com disco persistente | Implementados; precisam de domínio, segredos e SMTP configurados |
-| `olimpus-github.zip` | Repositório GitHub com código completo e workflow de Pages | O repositório guarda tudo; Pages publica somente o institucional |
+| `olimpus-github.zip` | Repositório GitHub com código completo e workflow de Pages | O repositório guarda tudo; Pages publica o site, o editor de conteúdo e a demonstração de cursos |
 | `olimpus-estatico-ftp.zip` | Hospedagem comum/FTP na raiz do domínio | Não disponíveis; contatos externos e briefing funcionam |
 
-O ZIP contém código, fotos, logo transparente, fontes, documentação e scripts. Dependências são restauradas com `npm ci`; não se envia `node_modules` de Windows para Linux. Bancos, senhas, arquivos `.env` reais e dados de teste estão excluídos. O banco local foi conferido na exportação: zero contas e zero mensagens, portanto não há cadastros/histórico para migrar.
+O ZIP contém código, fotos, logo transparente, fontes, documentação e scripts. Dependências são restauradas com `npm ci`; não se envia `node_modules` de Windows para Linux. Bancos, senhas, arquivos `.env` reais e dados de teste estão excluídos. Faça uma cópia separada e protegida do banco e das mídias antes de migrar.
 
 ## Hospedagem completa com Node.js
 

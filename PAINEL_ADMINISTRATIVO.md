@@ -1,6 +1,10 @@
 # Painel administrativo da Olimpus
 
-Versão 2.2 — 11 de dezembro de 2026.
+Versão 2.3 de 22 de dezembro de 2026.
+
+## Gerenciar cursos
+
+Use **Testar cursos** no GitHub para conhecer o [painel de demonstração](https://fontenelee.github.io/olimpus-cerimonial/cursos-demonstracao/?admin=1). Na instalação completa, entre com a conta administradora em **Gerenciar cursos**. É lá que você publica aulas, monta pacotes, registra pagamentos particulares e libera o acesso de cada cliente. A conexão editorial do GitHub serve apenas para conteúdo público. Consulte o [guia de cursos](CURSOS.md).
 
 **Abrir painel:** https://fontenelee.github.io/olimpus-cerimonial/admin/
 

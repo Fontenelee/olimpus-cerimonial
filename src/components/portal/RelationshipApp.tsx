@@ -366,6 +366,25 @@ export function RelationshipApp() {
             <span>Conversas</span>
             {unread > 0 && <b>{unread}</b>}
           </button>
+          {state.viewer.role !== "staff" && (
+            <button
+              aria-label={isStaff ? "Gerenciar cursos" : "Meus cursos"}
+              onClick={() => location.assign("/area/cursos/")}
+            >
+              <svg
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                aria-hidden
+              >
+                <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
+              </svg>
+              <span>{isStaff ? "Gerenciar cursos" : "Meus cursos"}</span>
+            </button>
+          )}
           {isStaff && (
             <button
               className={selected?.kind === "team" && !showTeam ? "active" : ""}
@@ -579,6 +598,22 @@ export function RelationshipApp() {
                     </button>
                   )}
                 </header>
+                {state.viewer.role !== "staff" &&
+                  selected?.kind === "client" && (
+                    <a
+                      className="ac-chat-link"
+                      href={
+                        isStaff
+                          ? "/area/cursos?cliente=" +
+                            encodeURIComponent(selected.ownerId || "")
+                          : "/area/cursos/"
+                      }
+                    >
+                      {isStaff
+                        ? "Liberar cursos para este cliente"
+                        : "Meus cursos e pagamentos"}
+                    </a>
+                  )}
                 {network && (
                   <p className="connection-status" role="status">
                     Atualização interrompida. Suas mensagens salvas permanecem

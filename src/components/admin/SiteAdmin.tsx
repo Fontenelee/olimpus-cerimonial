@@ -626,6 +626,17 @@ export function SiteAdmin() {
           <a href={publishedUrl} target="_blank" rel="noopener noreferrer">
             Ver site publicado <Icon kind="external" />
           </a>
+          <a
+            href={sitePath(
+              process.env.NEXT_PUBLIC_STATIC_EXPORT === "1"
+                ? "/cursos-demonstracao/?admin=1"
+                : "/area/cursos/",
+            )}
+          >
+            {process.env.NEXT_PUBLIC_STATIC_EXPORT === "1"
+              ? "Testar cursos"
+              : "Gerenciar cursos"}
+          </a>
           {connected && (
             <button onClick={disconnect} disabled={!!busy}>
               Sair

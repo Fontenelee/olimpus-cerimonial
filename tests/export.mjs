@@ -50,6 +50,22 @@ try{
    assert.equal(await page.locator('.auth-dialog').evaluate(el=>el.scrollWidth<=el.clientWidth),true);
    assert.deepEqual(apiRequests,[]);
   });
+  await check('Demonstração e atalhos sem API privada em '+prefix,async()=>{
+   await page.goto(base+'/');
+   const demo=base+'/cursos-demonstracao/';
+   const link=page.getByRole('link',{name:'Cursos · demonstração'});
+   assert.equal(await link.evaluate(el=>el.href),demo);
+   await page.goto(demo);
+   await page.getByText('Os primeiros passos').first().waitFor();
+   assert.ok(await page.locator('.ac-top img').evaluate(el=>el.naturalWidth>0));
+   assert.equal(await page.getByRole('link',{name:'Voltar ao site'}).evaluate(el=>el.href),base+'/');
+   await page.getByRole('button',{name:'Testar administração'}).click();
+   await page.getByRole('button',{name:'Criar curso'}).click();
+   await page.getByLabel('Nome do curso').waitFor();
+   await page.goto(base+'/admin/');
+   assert.equal(await page.getByRole('link',{name:'Testar cursos'}).evaluate(el=>el.href),demo+'?admin=1');
+   assert.deepEqual(apiRequests,[]);
+  });
   await page.close();
  }
  await check('Arquivos de servidor não aparecem na versão estática',async()=>{for(const dir of ['dist-pages','dist-static']){assert.ok((await readFile(join(dir,'.nojekyll'),'utf8'))==='');for(const file of ['.env.local','data/olimpus.sqlite','api/auth/get-session/index.html'])await assert.rejects(stat(join(dir,file)));}});

@@ -1,6 +1,8 @@
 # Olimpus Cerimonial — site, painel e atendimento
 
-Versão 2.2. Site institucional em português, painel de conteúdo conectado ao GitHub e área de relacionamento com cadastro, login, uma conversa privada por lead/cliente e grupo interno da equipe. Next.js App Router, React, TypeScript, Better Auth e SQLite. O atendimento completo precisa de servidor Node. A exportação estática publica o institucional e o painel de conteúdo.
+Versão 2.3. Consulte o [guia de cursos e pagamentos](CURSOS.md). A [demonstração interativa](https://fontenelee.github.io/olimpus-cerimonial/cursos-demonstracao/) usa dados fictícios. O portal completo oferece biblioteca protegida, liberação por cliente, cursos avulsos e pacotes com pagamento particular e integração configurável com o Asaas.
+
+ Site institucional em português, painel de conteúdo conectado ao GitHub e área de relacionamento com cadastro, login, uma conversa privada por lead/cliente e grupo interno da equipe. Next.js App Router, React, TypeScript, Better Auth e SQLite. O atendimento completo precisa de servidor Node. A exportação estática publica o institucional e o painel de conteúdo.
 
 ## Administrar o site publicado
 

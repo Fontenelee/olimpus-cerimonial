@@ -1,6 +1,6 @@
 {
   "name": "olimpus-cerimonial",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
@@ -8,6 +8,7 @@
     "preview": "node scripts/start.mjs",
     "configurar:local": "node scripts/setup-local.mjs",
     "test:portal": "node tests/portal.mjs",
+    "test:cursos": "node tests/courses.mjs && tsx tests/gateway.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/briefing.test.ts",
     "assets": "node scripts/assets.mjs",
