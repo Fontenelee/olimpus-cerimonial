@@ -35,6 +35,7 @@ const course = z.object({
   intro: z.string().max(2000),
   published: z.boolean(),
   lessons: z.array(lesson).max(150),
+  documents: z.array(z.object({ id, title })).max(20).optional(),
 });
 const offer = z.object({
   id,
@@ -141,6 +142,13 @@ export async function overview(v: Viewer) {
       ...row,
       published: !!row.published,
       lessons: access ? lessons : [],
+      documents: access
+        ? db
+            .prepare(
+              "SELECT a.id,a.name,d.title FROM course_document d JOIN course_asset a ON d.assetId=a.id WHERE d.courseId=? ORDER BY d.position",
+            )
+            .all(row.id)
+        : [],
       count: lessons.length,
       done,
       access,
@@ -355,7 +363,12 @@ export async function change(v: Viewer, request: Request) {
           const file = db
             .prepare("SELECT type,name FROM course_asset WHERE id=?")
             .get(a.id);
-          if (!file || file.type !== a.type || file.name !== a.name)
+          if (
+            !file ||
+            file.type === "application/pdf" ||
+            file.type !== a.type ||
+            file.name !== a.name
+          )
             throw new PortalError(
               400,
               "Um arquivo não foi encontrado. Envie-o novamente.",
@@ -381,6 +394,25 @@ export async function change(v: Viewer, request: Request) {
             )
             .run(...params);
       if (!result.changes) conflict();
+      if (c.documents) {
+        const ids = new Set(c.documents.map((f) => f.id));
+        if (ids.size !== c.documents.length)
+          throw new PortalError(
+            400,
+            "Remova os PDFs repetidos antes de salvar.",
+          );
+        db.prepare("DELETE FROM course_document WHERE courseId=?").run(c.id);
+        const add = db.prepare(
+          "INSERT INTO course_document(courseId,assetId,title,position) SELECT ?,id,?,? FROM course_asset a WHERE id=? AND type='application/pdf' AND NOT EXISTS (SELECT 1 FROM course_document WHERE assetId=a.id)",
+        );
+        for (const [position, file] of c.documents.entries()) {
+          if (!add.run(c.id, file.title, position, file.id).changes)
+            throw new PortalError(
+              400,
+              "Este PDF está indisponível. Envie o arquivo novamente.",
+            );
+        }
+      }
       target = c.id;
     } else if (d.action === "offer") {
       const o = d.offer;

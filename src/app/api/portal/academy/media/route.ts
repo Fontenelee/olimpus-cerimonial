@@ -20,6 +20,8 @@ function failure(e: unknown) {
 }
 function valid(type: string, bytes: Buffer) {
   switch (type) {
+    case "application/pdf":
+      return /^%PDF-(1\.[0-7]|2\.0)(?:\r|\n)/.test(bytes.toString("latin1"));
     case "image/jpeg":
       return bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
     case "image/webp":
@@ -51,13 +53,27 @@ export async function POST(req: Request) {
     rate("upload:" + v.id, 25);
     const type = req.headers.get("content-type")?.split(";")[0] || "";
     const limit =
-      (type.startsWith("video/") ? 300 : type === "text/vtt" ? 1 : 12) *
+      (type.startsWith("video/")
+        ? 300
+        : type === "text/vtt"
+          ? 1
+          : type === "application/pdf"
+            ? 25
+            : 12) *
       1024 *
       1024;
     const name = (new URL(req.url).searchParams.get("name") || "arquivo").slice(
       0,
       150,
     );
+    if (
+      type === "application/pdf" &&
+      (!/\.pdf$/i.test(name) || /[\\/\x00-\x1f]/.test(name))
+    )
+      throw new PortalError(
+        400,
+        "Escolha um arquivo .pdf com nome de até 150 caracteres.",
+      );
     if (!req.body || Number(req.headers.get("content-length")) > limit)
       throw new PortalError(413, "Verifique o tamanho do arquivo.");
     await mkdir(folder(), { recursive: true });
@@ -66,6 +82,7 @@ export async function POST(req: Request) {
     const file = await open(path, "wx", 0o600);
     try {
       const reader = req.body.getReader();
+      let tail = Buffer.alloc(0);
       let size = 0,
         head = Buffer.alloc(0);
       try {
@@ -82,11 +99,21 @@ export async function POST(req: Request) {
               head,
               Buffer.from(value.subarray(0, 64 - head.length)),
             ]);
+          if (type === "application/pdf")
+            tail = Buffer.concat([tail, value.subarray(-2048)]).subarray(-2048);
           await file.writeFile(value);
         }
       } finally {
         await file.close();
       }
+      if (
+        type === "application/pdf" &&
+        (!valid(type, head) || !tail.toString("latin1").includes("%%EOF"))
+      )
+        throw new PortalError(
+          415,
+          "PDF inválido ou incompleto. Exporte novamente e tente outra vez.",
+        );
       if (!valid(type, head))
         throw new PortalError(
           415,
@@ -113,17 +140,27 @@ export async function GET(req: Request) {
       id = params.get("id") || "",
       course = params.get("course") || "";
     const db = database();
+    const row = db
+      .prepare("SELECT type,name FROM course_asset WHERE id=?")
+      .get(id);
+    const pdf = row?.type === "application/pdf";
     if (
       v.role !== "admin" &&
       (!hasAccess(v.id, course) ||
-        !db
-          .prepare(
-            "SELECT 1 FROM course c,json_each(c.lessons) l,json_each(l.value,'$.media') a WHERE c.id=? AND json_extract(a.value,'$.id')=?",
-          )
-          .get(course, id))
+        !(pdf
+          ? db
+              .prepare(
+                "SELECT 1 FROM course_document WHERE courseId=? AND assetId=?",
+              )
+              .get(course, id)
+          : db
+              .prepare(
+                "SELECT 1 FROM course c,json_each(c.lessons) l,json_each(l.value,'$.media') a WHERE c.id=? AND json_extract(a.value,'$.id')=?",
+              )
+              .get(course, id)))
     )
       throw new PortalError(403, "Acesso restrito.");
-    const row = db.prepare("SELECT type FROM course_asset WHERE id=?").get(id);
+
     if (!row || !/^[a-f0-9-]{36}$/.test(id))
       throw new PortalError(404, "Arquivo não encontrado.");
     const path = join(folder(), id),
@@ -151,6 +188,16 @@ export async function GET(req: Request) {
           "Cross-Origin-Resource-Policy": "same-origin",
           "Content-Security-Policy": "default-src 'none'; sandbox",
           "Content-Type": String(row.type),
+          ...(pdf
+            ? {
+                "Content-Disposition":
+                  "attachment; filename=\"material.pdf\"; filename*=UTF-8''" +
+                  encodeURIComponent(String(row.name)).replace(
+                    /['()*]/g,
+                    (c) => "%" + c.charCodeAt(0).toString(16),
+                  ),
+              }
+            : {}),
           "Accept-Ranges": "bytes",
           "Content-Length": String(end - start + 1),
           ...(m ? { "Content-Range": `bytes ${start}-${end}/${size}` } : {}),

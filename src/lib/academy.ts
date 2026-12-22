@@ -1,4 +1,5 @@
 export type Asset = { id: string; type: string; name: string };
+export type CourseDocument = { id: string; name: string; title: string };
 export type Lesson = {
   id: string;
   title: string;
@@ -14,6 +15,7 @@ export type Course = {
   published: boolean;
   version: number;
   lessons: Lesson[];
+  documents?: CourseDocument[];
   count: number;
   done: string[];
   access: boolean;

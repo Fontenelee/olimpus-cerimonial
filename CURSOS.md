@@ -16,6 +16,17 @@ Para excluir, use **Excluir curso** na lista ou no editor, confira o nome e conf
 
 A lixeira preserva o material e o histórico. As ofertas com o curso ficam ocultas e pausadas. Para recuperar o conteúdo, selecione **Mostrar → Lixeira → Restaurar curso**. Revise o rascunho antes de publicar e reative as ofertas desejadas.
 
+## Arquivos do curso
+
+1. Entre como administrador, abra **Cursos** e escolha **Arquivos do curso** no curso que deseja editar.
+2. Clique em **Adicionar PDFs** ou arraste os arquivos para a área indicada. Cada curso aceita até 20 PDFs de até 25 MB cada.
+3. Ajuste os títulos, use as setas para organizar a lista e salve o curso. Para retirar um PDF, clique no **×** ao lado do arquivo, confirme e salve.
+4. Na aula, o aluno com acesso pode escolher **Arquivos** e depois **Baixar PDF**. A lista é a mesma em todas as aulas daquele curso.
+
+O curso de exemplo **O cortejo de casamento** inclui o **Guia de ensaio do cortejo**. Na demonstração do GitHub o guia é público e os anexos que você testar ficam temporariamente no navegador. Use o painel local para guardar os materiais dos alunos.
+
+O servidor guarda os arquivos em `data/course-media`. Ao retirar um PDF e salvar, o vínculo com o curso é removido e o aluno perde o acesso por esse curso. A cópia interna permanece no armazenamento. Inclua essa pasta e o banco de dados nos backups privados.
+
 ## Navegar e pagar
 
 Em **Meus cursos**, escolha **Ver tópicos** para ir direto à aula desejada. Com mais de um curso na biblioteca, a busca inclui títulos de tópicos. O **Modo leitura** recolhe o índice. Use **Mostrar índice** para voltar à navegação.

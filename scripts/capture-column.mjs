@@ -13,10 +13,20 @@ try {
   });
   await page.goto("http://127.0.0.1:3000");
   await page.locator("canvas").waitFor({ state: "visible" });
-  await page.waitForTimeout(1000);
-  const buffer = await page
+  await page.addStyleTag({
+    content: ".hero .column-art{width:320px!important;height:384px!important}",
+  });
+  await page.waitForTimeout(1500);
+  const png = await page
     .locator("canvas")
-    .screenshot({ omitBackground: true });
+    .evaluate((canvas) => canvas.toDataURL("image/png"));
+  const buffer = Buffer.from(png.split(",")[1], "base64");
+  const alpha = await sharp(buffer).extractChannel("alpha").raw().toBuffer();
+  if (alpha[0] !== 0 || !alpha.includes(255)) {
+    throw new Error(
+      "A cena precisa ter uma coluna visível e fundo transparente.",
+    );
+  }
   await sharp(buffer)
     .resize(300, 360)
     .webp({ quality: 92 })

@@ -25,6 +25,9 @@ export default function Home() {
       <Header />
       <main id="conteudo">
         <section id="inicio" tabIndex={-1} className="hero">
+          <div className="hero-light" aria-hidden="true">
+            <Photo photo="ceremony" sizes="480px" />
+          </div>
           <div className="container hero-grid">
             <div className="hero-copy">
               <p className="hero-label">{site.hero.label}</p>

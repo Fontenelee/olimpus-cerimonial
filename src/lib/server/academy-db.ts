@@ -10,6 +10,10 @@ CREATE TABLE IF NOT EXISTS course_trash (
 CREATE TABLE IF NOT EXISTS course_asset (
  id TEXT PRIMARY KEY, type TEXT NOT NULL, name TEXT NOT NULL, owner TEXT NOT NULL, created INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS course_document (
+ courseId TEXT NOT NULL REFERENCES course(id), assetId TEXT PRIMARY KEY REFERENCES course_asset(id),
+ title TEXT NOT NULL, position INTEGER NOT NULL, UNIQUE(courseId,position)
+);
 CREATE TABLE IF NOT EXISTS course_progress (
  userId TEXT NOT NULL REFERENCES user(id), courseId TEXT NOT NULL REFERENCES course(id), lessonId TEXT NOT NULL,
  PRIMARY KEY(userId,courseId,lessonId)

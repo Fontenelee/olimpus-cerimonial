@@ -13,6 +13,7 @@ import {
   type Offer,
 } from "@/lib/academy";
 import { Payments, PaymentChoice, type Method } from "./Payments";
+import { CourseFiles, FileIcon } from "./CourseFiles";
 import { Book } from "./Book";
 import { sample, simulate } from "./demo";
 
@@ -463,6 +464,13 @@ export function Academy({ demo = false }: { demo?: boolean }) {
       changeTopic(i, { media: [...topics[i].media, asset] });
     });
   }
+  function focusFiles() {
+    requestAnimationFrame(() => {
+      const section = document.getElementById("course-files");
+      section?.focus({ preventScroll: true });
+      section?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+  }
   function focusTopic() {
     requestAnimationFrame(() => {
       const h = document.getElementById("ac-lesson");
@@ -896,6 +904,12 @@ export function Academy({ demo = false }: { demo?: boolean }) {
                 value={edit.intro}
                 on={(intro) => setEdit({ ...edit, intro })}
               />
+              <CourseFiles
+                course={edit}
+                run={run}
+                change={(documents) => setEdit((c) => c && { ...c, documents })}
+                register={demo ? (src) => blobs.current.push(src) : undefined}
+              />
               {topics.length > 1 && (
                 <div className="ac-chapters">
                   <strong>Ir para o tópico</strong>
@@ -1094,6 +1108,16 @@ export function Academy({ demo = false }: { demo?: boolean }) {
                     </small>
                   </>
                 )}
+                {!!current.documents?.length && (
+                  <button
+                    type="button"
+                    className="pdf-shortcut"
+                    onClick={focusFiles}
+                  >
+                    <FileIcon />
+                    Arquivos ({current.documents.length})
+                  </button>
+                )}
                 {current.lessons.map((l, i) => (
                   <button
                     key={l.id}
@@ -1154,6 +1178,7 @@ export function Academy({ demo = false }: { demo?: boolean }) {
                     </a>
                   </p>
                 ))}
+                <CourseFiles course={current} />
                 {!admin && (
                   <>
                     <div className="ac-flex">
@@ -1409,6 +1434,23 @@ export function Academy({ demo = false }: { demo?: boolean }) {
                           " tópicos concluídos"}
                     </small>
                     <p>{c.intro}</p>
+                    {(admin || !!c.documents?.length) && (
+                      <button
+                        className="pdf-shortcut"
+                        type="button"
+                        onClick={() => {
+                          if (admin) setEdit(c);
+                          else showCourse(c);
+                          focusFiles();
+                        }}
+                      >
+                        <FileIcon />
+                        Arquivos do curso
+                        {c.documents?.length
+                          ? " (" + c.documents.length + ")"
+                          : ""}
+                      </button>
+                    )}
                     {!admin && (
                       <div className="ac-track">
                         <progress

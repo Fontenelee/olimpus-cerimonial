@@ -120,6 +120,20 @@ try {
   });
   assert.equal(upload.status(), 200);
   const asset = await upload.json();
+  const pdfBytes = await readFile("public/aulas/guia-do-cortejo.pdf");
+  const sendPDF = (ctx, data) =>
+    ctx.post(path + "/media?name=Guia%20de%20ensaio.pdf", {
+      headers: { "Content-Type": "application/pdf" },
+      data,
+    });
+  assert.equal((await sendPDF(lead, pdfBytes)).status(), 403);
+  assert.equal(
+    (await sendPDF(admin, Buffer.from("arquivo incorreto"))).status(),
+    415,
+  );
+  const uploadedPDF = await sendPDF(admin, pdfBytes);
+  assert.equal(uploadedPDF.status(), 200);
+  const guide = await uploadedPDF.json();
   const topic = {
     id: randomUUID(),
     title: "Organize as entradas",
@@ -140,9 +154,11 @@ try {
     intro: "Como preparar o roteiro do seu dia.",
     published: true,
     lessons: [topic],
+    documents: [{ ...guide, title: "Guia de ensaio" }],
   };
   const pair = {
     ...course,
+    documents: [],
     id: randomUUID(),
     title: "Os primeiros passos",
     lessons: [{ ...topic, id: randomUUID(), media: [] }],
@@ -161,6 +177,9 @@ try {
   };
   await post(admin, { action: "offer", offer });
   await post(lead, { action: "checkout", offerId: offer.id, version: 1 }, 503);
+  const pdf = path + "/media?course=" + course.id + "&id=" + guide.id;
+  assert.equal((await lead.get(pdf)).status(), 403);
+  assert.ok((await info(lead)).courses.every((c) => !c.documents.length));
   const media = path + "/media?course=" + course.id + "&id=" + asset.id;
   assert.equal((await lead.get(media)).status(), 403);
   assert.equal((await info(lead)).courses[0].lessons.length, 0);
@@ -189,6 +208,12 @@ try {
     (await lead.get(media.replace(course.id, pair.id))).status(),
     403,
   );
+  assert.equal((await other.get(pdf)).status(), 403);
+  assert.equal((await lead.get(pdf.replace(course.id, pair.id))).status(), 403);
+  const handout = await lead.get(pdf);
+  assert.equal(handout.status(), 200);
+  assert.match(handout.headers()["content-disposition"], /^attachment;/);
+  assert.deepEqual(await handout.body(), pdfBytes);
   assert.equal((await lead.get(media)).status(), 200);
   assert.equal(
     (await lead.get(media, { headers: { Range: "bytes=0-5" } })).status(),
@@ -214,7 +239,16 @@ try {
   };
   const btn = (name) => page.getByRole("button", { name }).first().click();
   await page.goto(base + "/area/cursos/");
-  await btn("Iniciar curso");
+  await page
+    .locator(".ac-course")
+    .filter({ hasText: course.title })
+    .getByRole("button", { name: "Iniciar curso" })
+    .click();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: /Baixar PDF/ }).click(),
+  ]);
+  assert.deepEqual(await readFile(await download.path()), pdfBytes);
   await btn("Concluir tópico");
   await page.getByText("Progresso atualizado.").waitFor();
   await btn("Tirar dúvida");
@@ -231,8 +265,12 @@ try {
     1,
   );
   db.close();
-  assert.equal((await info(lead)).courses[0].done.length, 1);
+  assert.equal(
+    (await info(lead)).courses.find((c) => c.id === course.id).done.length,
+    1,
+  );
   await post(admin, { action: "revoke", orderId: d.orders[0].id });
+  assert.equal((await lead.get(pdf)).status(), 403);
   assert.equal((await info(lead)).courses[0].lessons.length, 0);
   assert.equal((await lead.get(media)).status(), 403);
   console.log("PASS progresso, dúvida no atendimento privado, revogação");
@@ -264,6 +302,66 @@ try {
   assert.equal((await admin.get(media)).status(), 200);
   console.log(
     "PASS exclusão protegida, lixeira, oferta pausada, histórico e restauração.",
+  );
+  assert.equal(
+    restored.courses.find((c) => c.id === course.id).documents[0].id,
+    guide.id,
+  );
+  const owner = await browser.newPage({
+    storageState: await admin.storageState(),
+    viewport: { width: 375, height: 812 },
+  });
+  owner.setDefaultTimeout(6000);
+  owner.on("pageerror", (e) => report.runtimeErrors.push(e.message));
+  await owner.goto(base + "/area/cursos");
+  await owner
+    .locator(".ac-course")
+    .filter({ hasText: course.title })
+    .getByRole("button", { name: /Arquivos do curso/ })
+    .click();
+  await owner
+    .locator(".pdf-shelf input[type=file]")
+    .setInputFiles({
+      name: "Segundo.pdf",
+      mimeType: "application/pdf",
+      buffer: pdfBytes,
+    });
+  await owner.getByLabel("Título do arquivo 2").fill("Material complementar");
+  await owner
+    .getByRole("button", { name: "Mover para cima Material complementar" })
+    .click();
+  assert.equal(
+    await owner.getByLabel("Título do arquivo 1").inputValue(),
+    "Material complementar",
+  );
+  await owner.locator(".pdf-shelf").scrollIntoViewIfNeeded();
+  await owner.screenshot({ path: "test-results/courses/pdf-mobile.png" });
+  assert.equal(
+    await owner.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    true,
+  );
+  await owner.getByRole("button", { name: "Salvar rascunho" }).click();
+  await owner.getByText("Rascunho salvo.").waitFor();
+  const saved = (await info(admin)).courses.find((c) => c.id === course.id);
+  assert.equal(saved.documents[0].title, "Material complementar");
+  await owner.reload();
+  await owner.getByRole("button", { name: "Arquivos do curso (2)" }).click();
+  owner.once("dialog", (d) => d.accept());
+  await owner
+    .getByRole("button", { name: "Retirar PDF Material complementar" })
+    .click();
+  await owner.getByRole("button", { name: "Salvar rascunho" }).click();
+  await owner.getByText("Rascunho salvo.").waitFor();
+  assert.equal(
+    (await info(admin)).courses.find((c) => c.id === course.id).documents
+      .length,
+    1,
+  );
+  await owner.close();
+  console.log(
+    "PASS arquivos privados, títulos, reordenação, remoção e download autorizado.",
   );
   const dest = process.env.DEMO_URL || base + "/cursos-demonstracao/";
   await page.goto(dest);

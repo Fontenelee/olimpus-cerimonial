@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import "./(portal)/portal.css";
 import "./auth-glass.css";
+import "./surfaces.css";
 import { AuthPopup } from "@/components/portal/AuthPopup";
 import { site } from "@/content/site";
 const serif = localFont({

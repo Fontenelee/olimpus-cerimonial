@@ -27,6 +27,9 @@ const asset = {
 };
 const c = exampleCourse(asset),
   dest = resolve(dir, "course-media", asset.id);
+const docId = randomUUID(),
+  docPath = resolve(dir, "course-media", docId);
+let docCopied = false;
 let copied = false;
 db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; BEGIN IMMEDIATE");
 try {
@@ -45,14 +48,33 @@ try {
   db.prepare(
     "INSERT INTO course(id,title,intro,published,version,lessons) VALUES(?,?,?,0,1,?)",
   ).run(c.id, c.title, c.intro, JSON.stringify(c.lessons));
+  copyFileSync(
+    "public/aulas/guia-do-cortejo.pdf",
+    docPath,
+    constants.COPYFILE_EXCL,
+  );
+  docCopied = true;
+  db.prepare(
+    "INSERT INTO course_asset(id,type,name,owner,created) VALUES(?,?,?,?,?)",
+  ).run(
+    docId,
+    "application/pdf",
+    "guia-do-cortejo.pdf",
+    "server-operator",
+    Date.now(),
+  );
+  db.prepare(
+    "INSERT INTO course_document(courseId,assetId,title,position) VALUES(?,?,?,0)",
+  ).run(c.id, docId, "Guia de ensaio do cortejo");
   db.prepare(
     "INSERT INTO audit_event(actorId,action,targetId,createdAt) VALUES(?,?,?,?)",
   ).run("server-operator", "sample_course", c.id, Date.now());
   db.exec("COMMIT");
-  console.log("Rascunho criado com vídeo e quatro tópicos.");
+  console.log("Rascunho criado com vídeo, apostila e quatro tópicos.");
 } catch (error) {
   db.exec("ROLLBACK");
   if (copied) unlinkSync(dest);
+  if (docCopied) unlinkSync(docPath);
   throw error;
 } finally {
   db.close();

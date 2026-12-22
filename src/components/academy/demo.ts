@@ -72,11 +72,20 @@ export function sample(): AcademyData {
     courses: [
       a,
       b,
-      exampleCourse({
-        id: "example-video",
-        name: "Como coordenar as entradas",
-        type: "video/mp4",
-      }),
+      {
+        ...exampleCourse({
+          id: "example-video",
+          name: "Como coordenar as entradas",
+          type: "video/mp4",
+        }),
+        documents: [
+          {
+            id: "sample-guide",
+            name: "guia-do-cortejo.pdf",
+            title: "Guia de ensaio do cortejo",
+          },
+        ],
+      },
     ],
     offers: [
       {
