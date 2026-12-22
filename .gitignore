@@ -13,3 +13,5 @@ work/
 dist-pages/
 dist-static/
 *.zip
+.asaas-sandbox
+client_secret*.json

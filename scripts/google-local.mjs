@@ -4,18 +4,28 @@ import { parseEnv } from "node:util";
 import { randomUUID } from "node:crypto";
 
 function configure() {
-  const file = resolve(".env.local");
+  const production = process.argv[2] === "--servidor";
+  const file = resolve(production ? ".env.production" : ".env.local");
   const initial = readFileSync(file, "utf8");
   const env = parseEnv(initial);
   const origin = env.BETTER_AUTH_URL;
-  if (
+  if (production) {
+    const url = new URL(origin);
+    if (
+      env.OLIMPUS_LOCAL_MODE !== "false" ||
+      url.protocol !== "https:" ||
+      url.origin !== origin ||
+      url.hostname.endsWith(".github.io")
+    )
+      throw Error("Confira a origem HTTPS do servidor.");
+  } else if (
     env.OLIMPUS_LOCAL_MODE !== "true" ||
     !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin)
   )
     throw Error("Execute este utilitário apenas na instalação local.");
   const uri = origin + "/api/auth/callback/google";
   console.log("Endereço de retorno a cadastrar no Google Cloud", uri);
-  const input = process.argv[2];
+  const input = process.argv[production ? 3 : 2];
   if (!input) {
     console.log(
       "Informe o caminho para o JSON de um cliente Web do Google, fora da pasta do site.",
@@ -59,11 +69,18 @@ function configure() {
   const tmp = file + "." + randomUUID();
   writeFileSync(tmp, next, { flag: "wx", mode: 0o600 });
   renameSync(tmp, file);
-  console.log("Google configurado localmente. Reinicie a prévia e use", origin);
+  console.log(
+    "Credenciais do Google importadas. Reinicie o servidor e teste em",
+    origin,
+  );
 }
 try {
   configure();
 } catch (e) {
-  console.error(e.message);
+  console.error(
+    e.code
+      ? "Confira o arquivo de configuração e as permissões de leitura e escrita."
+      : e.message,
+  );
   process.exitCode = 1;
 }

@@ -1,9 +1,28 @@
 import { randomUUID, timingSafeEqual } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import type { Offer } from "../academy";
 import { database } from "./database";
 import { PortalError } from "./portal";
 const origin = () => process.env.BETTER_AUTH_URL?.replace(/\/$/, "");
+function sandboxKey() {
+  if (
+    process.env.OLIMPUS_LOCAL_MODE !== "true" ||
+    !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin() || "")
+  )
+    return "";
+  try {
+    const key = readFileSync(
+      resolve(process.env.OLIMPUS_DATA_DIR || "data", ".asaas-sandbox"),
+      "utf8",
+    ).trim();
+    return /^\$aact_hmlg_\S{20,}$/.test(key) ? key : "";
+  } catch {
+    return "";
+  }
+}
 export function gatewayReady() {
+  if (process.env.OLIMPUS_LOCAL_MODE === "true") return Boolean(sandboxKey());
   return !!(
     process.env.ASAAS_API_KEY &&
     (process.env.ASAAS_WEBHOOK_TOKEN || "").length >= 32 &&
@@ -52,7 +71,8 @@ export async function checkout(
     method ?? null,
   );
   const back = origin() + "/area/cursos?pagamentos=1";
-  const live = process.env.ASAAS_ENV === "production";
+  const local = process.env.OLIMPUS_LOCAL_MODE === "true";
+  const live = !local && process.env.ASAAS_ENV === "production";
   try {
     const response = await fetch(
       (live ? "https://api.asaas.com" : "https://api-sandbox.asaas.com") +
@@ -60,7 +80,7 @@ export async function checkout(
       {
         method: "POST",
         headers: {
-          access_token: process.env.ASAAS_API_KEY!,
+          access_token: local ? sandboxKey() : process.env.ASAAS_API_KEY!,
           "Content-Type": "application/json",
           "User-Agent": "Olimpus-Cerimonial/2.3",
         },
@@ -91,10 +111,21 @@ export async function checkout(
     const p = await response.json();
     if (typeof p.id !== "string" || !/^[a-zA-Z0-9_-]{8,100}$/.test(p.id))
       throw new Error();
-    const url =
-      (live ? "https://asaas.com" : "https://sandbox.asaas.com") +
-      "/checkoutSession/show?id=" +
-      p.id;
+    const host = live ? "https://asaas.com" : "https://sandbox.asaas.com";
+    let url = host + "/checkoutSession/show?id=" + p.id;
+    if (
+      typeof p.link === "string" &&
+      p.link.startsWith(host + "/checkoutSession/")
+    ) {
+      const link = new URL(p.link);
+      if (
+        link.origin === host &&
+        (link.pathname === "/checkoutSession/show/" + p.id ||
+          (link.pathname === "/checkoutSession/show" &&
+            link.searchParams.get("id") === p.id))
+      )
+        url = link.href;
+    }
     db.prepare(
       "UPDATE course_order SET checkout=?,providerId=? WHERE id=?",
     ).run(url, p.id, id);
@@ -110,6 +141,7 @@ export async function checkout(
   }
 }
 export function authorized(req: Request) {
+  if (process.env.OLIMPUS_LOCAL_MODE !== "false") return false;
   const secret = Buffer.from(process.env.ASAAS_WEBHOOK_TOKEN || ""),
     received = Buffer.from(req.headers.get("asaas-access-token") || "");
   return (
@@ -222,4 +254,83 @@ export function reconcile(payload: unknown) {
     db.exec("ROLLBACK");
     throw e;
   }
+}
+
+// No computador, não há webhook público. O retorno do navegador nunca confirma uma compra.
+export async function syncSandbox(userId: string) {
+  const key = sandboxKey();
+  if (!key) return;
+  const db = database();
+  const orders = db
+    .prepare(
+      `SELECT id,providerId,amount,method,status FROM course_order
+    WHERE userId=? AND source='online' AND checkout LIKE 'https://sandbox.asaas.com/%'
+    AND status IN ('pending','approved','expired','in_mediation') AND created>?
+    ORDER BY status='pending' DESC, created DESC LIMIT 8`,
+    )
+    .all(userId, Date.now() - 86400000);
+  await Promise.all(
+    orders.map(async (order) => {
+      const session = String(order.providerId);
+      if (!/^[\w-]{8,100}$/.test(session)) return;
+      let list;
+      try {
+        const response = await fetch(
+          "https://api-sandbox.asaas.com/v3/payments?checkoutSession=" +
+            encodeURIComponent(session),
+          {
+            headers: {
+              access_token: key,
+              "User-Agent": "Olimpus-Cerimonial/2.4",
+            },
+            redirect: "error",
+            signal: AbortSignal.timeout(5000),
+            cache: "no-store",
+          },
+        );
+        if (!response.ok) return;
+        list = await response.json();
+      } catch {
+        return;
+      }
+      if (list?.hasMore || !Array.isArray(list?.data) || list.data.length !== 1)
+        return;
+      const p = list.data[0];
+      if (
+        !p ||
+        p.deleted ||
+        p.checkoutSession !== session ||
+        (p.externalReference && p.externalReference !== order.id) ||
+        (order.method && p.billingType !== order.method) ||
+        typeof p.value !== "number" ||
+        Math.round(p.value * 100) !== order.amount
+      )
+        return;
+      const status = String(p.status);
+      const next = ["CONFIRMED", "RECEIVED"].includes(status)
+        ? "approved"
+        : status === "REFUNDED"
+          ? "refunded"
+          : ["CHARGEBACK_REQUESTED", "CHARGEBACK_DISPUTE"].includes(status)
+            ? "charged_back"
+            : status === "REFUND_IN_PROGRESS"
+              ? "in_mediation"
+              : null;
+      if (
+        !next ||
+        order.status === next ||
+        (order.status === "in_mediation" && next === "approved")
+      )
+        return;
+      const change = db
+        .prepare(
+          "UPDATE course_order SET status=? WHERE id=? AND userId=? AND providerId=? AND status=? AND revoked IS NULL",
+        )
+        .run(next, order.id, userId, session, order.status);
+      if (change.changes)
+        db.prepare(
+          "INSERT INTO audit_event(actorId,action,targetId,createdAt) VALUES(?,?,?,?)",
+        ).run("asaas", "SANDBOX_" + status, order.id, Date.now());
+    }),
+  );
 }

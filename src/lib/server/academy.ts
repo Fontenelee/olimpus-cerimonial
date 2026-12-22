@@ -9,7 +9,7 @@ import {
   type Viewer,
 } from "./portal";
 import type { Lesson, Course, Offer, Order } from "../academy";
-import { gatewayReady, checkout } from "./gateway";
+import { gatewayReady, checkout, syncSandbox } from "./gateway";
 
 const title = z.string().trim().min(1, "Preencha o título.").max(140);
 const id = z.uuid();
@@ -104,8 +104,9 @@ function validCourses(ids: string[]) {
   )
     throw new PortalError(409, "Escolha cursos publicados, sem repetir.");
 }
-export function overview(v: Viewer) {
+export async function overview(v: Viewer) {
   requireMember(v);
+  if (v.role === "client") await syncSandbox(v.id);
   const db = database(),
     admin = v.role === "admin";
   clientConversation(v);
@@ -193,7 +194,10 @@ export function overview(v: Viewer) {
     orders,
     clients,
     online: gatewayReady(),
-    sandbox: gatewayReady() && process.env.ASAAS_ENV === "sandbox",
+    sandbox:
+      gatewayReady() &&
+      (process.env.OLIMPUS_LOCAL_MODE === "true" ||
+        process.env.ASAAS_ENV === "sandbox"),
     conversation,
   };
 }

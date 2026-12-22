@@ -32,6 +32,16 @@ Para ativar o acesso com Google, consulte [Login e atendimento](LOGIN_E_ATENDIME
 6. Em **Pagamentos**, acompanhe os pedidos. Revogar retira o acesso associado àquele pedido. Outros pedidos válidos continuam dando acesso. Revogar não devolve dinheiro. Confira estornos e contestações também na conta do Asaas.
 7. O aluno abre **Meus cursos**, marca os tópicos concluídos e retoma do primeiro pendente. **Tirar dúvida** envia uma mensagem com curso e tópico à conversa privada da equipe. A resposta fica em **Conversas**.
 
+## Testar o Asaas só no computador
+
+1. Crie sua conta de testes em [Asaas Sandbox](https://sandbox.asaas.com/). Use uma senha exclusiva e siga as instruções do Asaas. A conta de teste é separada da conta de recebimentos.
+2. Na área de integrações do Sandbox, gere uma chave de API para testes. Na pasta do projeto local, com Node 24 e a configuração local pronta, execute `node scripts/asaas-local.mjs`. Cole a chave na janela local e pressione Enter. O texto fica oculto. Não envie a chave em mensagens.
+3. O utilitário aceita apenas chaves de teste e consulta o Asaas antes de salvar no diretório privado de dados. O catálogo reconhece a configuração ao recarregar. Para desativar o teste, revogue a chave no Sandbox e remova apenas o arquivo `.asaas-sandbox` da pasta de dados.
+4. Com um cliente de teste, escolha uma oferta no catálogo. Selecione Pix ou cartão e prossiga ao Asaas. Use apenas dados de teste no checkout. Reabra **Pagamentos** no perfil do comprador para conferir o pedido.
+5. Em modo local, a consulta dos pagamentos é feita quando o cliente abre sua área de cursos e enquanto acompanha um pedido pendente em **Pagamentos**. A consulta cobre até oito pedidos de teste recentes nas últimas 24 horas. O servidor confere identificação, forma, valor e situação da cobrança antes de liberar o curso. A volta do navegador por si só não libera o acesso. Para verificar um estorno de teste, reabra a área como comprador.
+
+Esta opção não recebe dinheiro e não precisa de acesso externo ao computador. Mantenha os dados de teste separados da instalação pública. A instalação de produção exige o webhook descrito a seguir.
+
 ## Ativar Asaas na hospedagem completa
 
 O checkout hospedado foi preparado para pagamento único por Pix ou cartão de crédito. A integração foi testada com respostas simuladas localmente. Falta validar com uma conta no ambiente de testes do Asaas antes de ativar cobranças.

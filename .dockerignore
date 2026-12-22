@@ -11,3 +11,5 @@ test-results
 *.sqlite*
 *.db*
 *.tsbuildinfo
+**/.asaas-sandbox
+**/client_secret*.json

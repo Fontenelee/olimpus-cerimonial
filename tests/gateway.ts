@@ -1,11 +1,17 @@
 import { randomUUID, randomBytes } from "node:crypto";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { database, initializePortal } from "../src/lib/server/database";
 import { hasAccess } from "../src/lib/server/academy";
-import { authorized, checkout, reconcile } from "../src/lib/server/gateway";
+import {
+  authorized,
+  checkout,
+  reconcile,
+  gatewayReady,
+  syncSandbox,
+} from "../src/lib/server/gateway";
 const token = randomBytes(32).toString("hex");
 Object.assign(process.env, {
   OLIMPUS_DATA_DIR: mkdtempSync(join(tmpdir(), "olimpus-academy-")),
@@ -99,6 +105,65 @@ for (const method of ["PIX", "CREDIT_CARD"] as const) {
 }
 console.log(
   "PASS escolhas separadas de Pix e cartão, sem liberação antecipada.",
+);
+process.env.OLIMPUS_LOCAL_MODE = "true";
+process.env.BETTER_AUTH_URL = "http://127.0.0.1:3000";
+process.env.ASAAS_ENV = "production";
+const file = join(process.env.OLIMPUS_DATA_DIR!, ".asaas-sandbox");
+writeFileSync(file, "$aact_prod_" + randomUUID());
+assert.equal(gatewayReady(), false);
+const localKey = "$aact_hmlg_" + randomUUID();
+writeFileSync(file, localKey);
+assert.equal(gatewayReady(), true);
+assert.equal(authorized(request(token)), false);
+const localId = randomUUID();
+let seen = false,
+  amount = 10,
+  status = "CONFIRMED",
+  match = localId;
+globalThis.fetch = async (input, init) => {
+  if (new Headers(init?.headers).get("access_token") !== localKey)
+    return new Response(null, { status: 401 });
+  if (String(input) === "https://api-sandbox.asaas.com/v3/checkouts") {
+    seen = true;
+    return Response.json({
+      id: localId,
+      link: "https://sandbox.asaas.com/checkoutSession/show/" + localId,
+    });
+  }
+  if (
+    String(input) !==
+    "https://api-sandbox.asaas.com/v3/payments?checkoutSession=" + localId
+  )
+    return Response.json({ data: [] });
+  return Response.json({
+    data: [
+      { checkoutSession: match, value: amount, status, billingType: "PIX" },
+    ],
+  });
+};
+const localCheckout = await checkout(
+  "aluna",
+  { ...offer, id: randomUUID() },
+  "PIX",
+);
+assert.ok(seen && localCheckout.url.endsWith("/show/" + localId));
+await syncSandbox("aluna");
+assert.equal(hasAccess("aluna", courses[0]), false);
+amount = 100.39;
+match = randomUUID();
+await syncSandbox("aluna");
+assert.equal(hasAccess("aluna", courses[0]), false);
+match = localId;
+await syncSandbox("outro");
+assert.equal(hasAccess("aluna", courses[0]), false);
+await syncSandbox("aluna");
+assert.ok(hasAccess("aluna", courses[0]) && !hasAccess("outro", courses[0]));
+status = "REFUNDED";
+await syncSandbox("aluna");
+assert.equal(hasAccess("aluna", courses[0]), false);
+console.log(
+  "PASS Sandbox local simulado, bloqueio de produção, identificação, valor, comprador e estorno.",
 );
 db.close();
 console.log(
